@@ -1,0 +1,228 @@
+
+/* =========================================
+   GROWSPHERE RESPONSIVE NAVIGATION
+========================================= */
+
+/* DESKTOP NAVBAR */
+
+.navbar {
+    width: 100%;
+    min-height: 150px;
+    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    position: relative;
+    z-index: 1000;
+    background: #ffffff;
+}
+
+/* LOGO */
+
+.navbar .logo {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar .logo a {
+    display: block;
+}
+
+.navbar .logo img {
+    display: block;
+    width: 500px;
+    max-width: 45vw;
+    max-height: 130px;
+    height: auto;
+    object-fit: contain;
+    margin: 0;
+    transform: translateX(-150px);
+}
+
+/* NAVIGATION MENU */
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 28px;
+    flex: 1;
+}
+
+/* NAVIGATION LINKS */
+
+.navbar .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar .nav-links a {
+    color: #382052;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color 0.3s ease;
+}
+
+.navbar .nav-links a:hover {
+    color: #c13bc2;
+}
+
+/* LOGIN AND REGISTER BUTTONS */
+
+.navbar .nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* HAMBURGER BUTTON */
+
+.menu-toggle {
+    display: none;
+    width: 46px;
+    height: 42px;
+    border: none;
+    border-radius: 8px;
+    background: #7626a8;
+    color: white;
+    font-size: 27px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: background 0.3s ease;
+}
+
+.menu-toggle:hover {
+    background: #c13bc2;
+}
+
+/* =========================================
+   TABLET AND MOBILE
+========================================= */
+
+@media (max-width: 900px) {
+
+    .navbar {
+        min-height: auto;
+        padding: 10px 3%;
+    }
+
+    /* MOBILE LOGO */
+
+    .navbar .logo img {
+        width: 300px;
+        max-width: 55vw;
+        max-height: 95px;
+        transform: translateX(0);
+    }
+
+    /* SHOW HAMBURGER */
+
+    .menu-toggle {
+        display: flex;
+    }
+
+    /* HIDDEN MENU */
+
+    .nav-menu {
+        display: none;
+        flex: 0 0 100%;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+        padding: 20px;
+        margin-top: 8px;
+        background: #fff8ff;
+        border: 1px solid #ead7f5;
+        border-radius: 14px;
+        box-shadow: 0 8px 22px rgba(56, 32, 82, 0.12);
+    }
+
+    /* OPEN MENU */
+
+    .nav-menu.active {
+        display: flex;
+        animation: menuAppear 0.3s ease;
+    }
+
+    @keyframes menuAppear {
+        from {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* MOBILE LINKS */
+
+    .navbar .nav-links {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        width: 100%;
+    }
+
+    .navbar .nav-links li {
+        width: 100%;
+    }
+
+    .navbar .nav-links a {
+        display: block;
+        padding: 12px 8px;
+        border-bottom: 1px solid #eee0f5;
+    }
+
+    /* MOBILE BUTTONS */
+
+    .navbar .nav-buttons {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .navbar .nav-buttons a {
+        display: block;
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE SCREENS
+========================================= */
+
+@media (max-width: 480px) {
+
+    .navbar {
+        padding: 10px 3%;
+        gap: 10px;
+    }
+
+    .navbar .logo img {
+        width: 250px;
+        max-width: 68vw;
+        max-height: 80px;
+        transform: translateX(0);
+    }
+
+    .menu-toggle {
+        width: 42px;
+        height: 40px;
+        font-size: 25px;
+    }
+}

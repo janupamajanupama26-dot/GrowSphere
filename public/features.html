@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GrowSphere | Features</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .features-page {
+            background: #fcfaff;
+            color: #382052;
+            min-height: 100vh;
+        }
+
+        .features-hero {
+            text-align: center;
+            padding: 75px 6% 45px;
+        }
+
+        .features-hero h1 {
+            font-size: clamp(30px, 4vw, 43px);
+            font-weight: 750;
+            line-height: 1.25;
+            color: #24152f;
+            margin-bottom: 16px;
+        }
+
+        .features-hero h1 span {
+            color: #7626a8;
+        }
+
+        .features-hero p {
+            max-width: 720px;
+            margin: 0 auto;
+            color: #71677b;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .features-container {
+            width: 90%;
+            max-width: 1350px;
+            margin: 25px auto 85px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 28px;
+        }
+
+        .feature-link {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+            border-radius: 12px;
+            outline-offset: 5px;
+        }
+
+        .feature-card {
+            height: 100%;
+            box-sizing: border-box;
+            background: #ffffff;
+            border: 1px solid #f0e8f7;
+            border-radius: 12px;
+            padding: 30px 22px 32px;
+            min-height: 245px;
+            text-align: center;
+            box-shadow: 0 5px 17px rgba(56, 32, 82, 0.09);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .feature-link:hover .feature-card,
+        .feature-link:focus-visible .feature-card {
+            transform: translateY(-7px);
+            box-shadow: 0 12px 25px rgba(118, 38, 168, 0.18);
+        }
+
+        .feature-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 19px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #a33bd1, #7626a8);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 29px;
+            font-weight: 700;
+        }
+
+        .feature-card h2 {
+            font-size: 18px;
+            color: #24152f;
+            margin: 0 0 13px;
+            font-weight: 700;
+        }
+
+        .feature-card p {
+            color: #71677b;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .features-bottom {
+            text-align: center;
+            padding: 45px 20px 65px;
+            background: #f5eaff;
+        }
+
+        .features-bottom h2 {
+            color: #382052;
+            font-size: 27px;
+            margin-bottom: 12px;
+        }
+
+        .features-bottom p {
+            color: #665b72;
+            font-size: 15px;
+            line-height: 1.7;
+            max-width: 650px;
+            margin: 0 auto 23px;
+        }
+
+        .features-bottom a {
+            display: inline-block;
+            text-decoration: none;
+            background: #7626a8;
+            color: white;
+            padding: 13px 28px;
+            border-radius: 7px;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .features-bottom a:hover {
+            background: #382052;
+        }
+
+        @media (max-width: 1050px) {
+            .features-container {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 720px) {
+            .features-hero {
+                padding: 55px 7% 30px;
+            }
+
+            .features-container {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 17px;
+                width: 92%;
+            }
+
+            .feature-card {
+                padding: 25px 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .features-container {
+                grid-template-columns: 1fr;
+                max-width: 340px;
+            }
+
+            .feature-card {
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+
+<body class="features-page">
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+
+        <div class="logo">
+            <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="login.html" class="login-btn">Login</a>
+            <a href="register.html" class="register-btn">Get Started</a>
+        </div>
+
+    </nav>
+
+    <!-- Features Heading -->
+    <section class="features-hero">
+
+        <h1>
+            Everything you need to
+            <span>grow</span> your business
+        </h1>
+
+        <p>
+            GrowSphere brings together the essential tools you need
+            to manage your business, connect with customers, track
+            performance and support your business growth in one place.
+        </p>
+
+    </section>
+
+    <!-- Clickable Feature Cards -->
+    <section class="features-container">
+
+        <a href="business-dashboard.html" class="feature-link">
+            <div class="feature-card">
+                <div class="feature-icon">▦</div>
+                <h2>Business Dashboard</h2>
+                <p>
+                    View your business information and access important
+                    activities through one convenient dashboard.
+                </p>
+            </div>
+        </a>
+
+        <a href="products.html" class="feature-link">
+            <div class="feature-card">
+                <div class="feature-icon">▣</div>
+                <h2>Product Management</h2>
+                <p>
+                    Add, update and manage your products, descriptions,
+                    prices and availability with ease.
+                </p>
+            </div>
+        </a>
+
+        <a href="orders.html" class="feature-link">
+            <div class="feature-card">
+                <div class="feature-icon">▤</div>
+                <h2>Order Management</h2>
+                <p>
+                    Keep track of customer orders and manage their
+                    status in an organised way.
+                </p>
+            </div>
+        </a>
+
+        <a href="enquiries.html" class="feature-link">
+            <div class="feature-card">
+                <div class="feature-icon">✉</div>
+                <h2>Customer Enquiries</h2>
+                <p>
+                    View customer questions and enquiries to help
+                    maintain better communication.
+                </p>
+            </div>
+        </a>
+
+        <a href="analytics.html" class="feature-link">
+            <div class="feature-card">
+                <div class="feature-icon">▥</div>
+                <h2>Sales Analytics</h2>
+                <p>
+                    Understand your sales performance through
+                    organised business information and insights.
+                </p>
+            </div>
+        </a>
+
+        <a href="resources.html" class="feature-link">
+            <div class="feature-card">
+                <div class="feature-icon">▧</div>
+                <h2>Learning Resources</h2>
+                <p>
+                    Explore useful learning materials and resources
+                    to develop your business knowledge.
+                </p>
+            </div>
+        </a>
+
+        <a href="business-profile.html" class="feature-link">
+            <div class="feature-card">
+                <div class="feature-icon">◉</div>
+                <h2>Business Profile Management</h2>
+                <p>
+                    Create and update your business profile so
+                    customers can learn more about your business.
+                </p>
+            </div>
+        </a>
+
+    </section>
+
+    <!-- Bottom Call to Action -->
+    <section class="features-bottom">
+
+        <h2>Ready to grow with GrowSphere?</h2>
+
+        <p>
+            Take the next step towards managing your business
+            with the tools and resources available on GrowSphere.
+        </p>
+
+        <a href="register.html">Get Started</a>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+
+        <div class="footer-content">
+
+            <div class="footer-brand">
+                <h3>GrowSphere</h3>
+                <p>Your Business. Your Growth. Your Sphere.</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="features.html">Features</a>
+                <a href="about.html">About</a>
+            </div>
+
+        </div>
+
+        <div class="copyright">
+            © 2026 GrowSphere. All rights reserved.
+        </div>
+
+    </footer>
+
+</body>
+</html>

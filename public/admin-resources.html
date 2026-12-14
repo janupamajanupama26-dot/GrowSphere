@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowSphere | Manage Resources</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+.page{min-height:80vh;padding:40px 6%;background:#faf7fc}
+h1,h2{color:#382052}
+.back-link{display:inline-block;margin-bottom:20px;color:#7626a8;font-weight:bold;text-decoration:none}
+.resource-form{background:white;padding:25px;border-radius:14px;border:1px solid #eee3f5;margin:25px 0}
+.resource-form input,.resource-form textarea{width:100%;padding:12px;margin:8px 0 16px;border:1px solid #ddd;border-radius:8px;font:inherit}
+.resource-form textarea{min-height:90px;resize:vertical}
+button{padding:10px 18px;border:0;border-radius:20px;cursor:pointer;margin:4px}
+.save-btn,.edit-btn{background:#7626a8;color:white}
+.cancel-btn{background:#eee3f5;color:#382052}
+.delete-btn{background:#c13bc2;color:white}
+.resource-card{background:white;padding:22px;margin:15px 0;border-radius:12px;border:1px solid #eee3f5}
+.resource-card h3{color:#7626a8}
+.resource-card p{color:#71677b;margin:8px 0;overflow-wrap:anywhere}
+#message{margin:15px 0;color:#7626a8}
+.resource-controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.resource-controls input,.resource-controls select{padding:12px;border:1px solid #d6c4e5;border-radius:8px;min-width:220px;max-width:100%;background:white;color:#382052}
+@media(max-width:600px){
+    .page{padding:25px 4%}
+    .resource-controls input,.resource-controls select{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">
+        <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+    </div>
+</nav>
+
+<main class="page">
+
+    <a href="admin-dashboard.html" class="back-link">← Admin Dashboard</a>
+
+    <h1>Learning Resources Management</h1>
+    <p>Add and manage learning materials for GrowSphere users.</p>
+
+    <div class="resource-form">
+
+        <h2 id="formHeading">Add New Resource</h2>
+
+        <form id="resourceForm">
+
+            <label for="title">Resource Title</label>
+            <input type="text" id="title" maxlength="150" required>
+
+            <label for="description">Description</label>
+            <textarea id="description"></textarea>
+
+            <label for="category">Category</label>
+            <input type="text" id="category" maxlength="100">
+
+            <label for="resourceLink">Resource Link</label>
+            <input type="url" id="resourceLink" maxlength="255" placeholder="https://example.com">
+
+            <button type="submit" class="save-btn" id="saveButton">
+                Add Resource
+            </button>
+
+            <button type="button" class="cancel-btn" id="cancelButton" onclick="resetForm()" hidden>
+                Cancel Edit
+            </button>
+
+        </form>
+
+        <p id="message"></p>
+    </div>
+
+    <h2>Available Resources</h2>
+
+    <div class="resource-controls">
+        <input type="search" id="search" placeholder="Search resources...">
+
+        <select id="sort">
+            <option value="newest">Newest resources first</option>
+            <option value="oldest">Oldest resources first</option>
+            <option value="title-asc">Title A–Z</option>
+            <option value="title-desc">Title Z–A</option>
+            <option value="category-asc">Category A–Z</option>
+        </select>
+    </div>
+
+    <div id="resourceList">Loading resources...</div>
+
+</main>
+
+<footer>
+    <p>© 2026 GrowSphere. All rights reserved.</p>
+    <p>Your Business. Your Growth. Your Sphere.</p>
+</footer>
+
+<script>
+let editingId = null;
+let allResources = [];
+
+async function checkAdmin(){
+    try{
+        const response = await fetch('/api/auth/me');
+
+        if(!response.ok){
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        const user = await response.json();
+
+        if(user.role !== 'admin'){
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        return true;
+
+    }catch(error){
+        window.location.href = 'login.html';
+        return false;
+    }
+}
+
+function escapeHTML(value){
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+    }[char]));
+}
+
+function displayResources(resources){
+    const list = document.getElementById('resourceList');
+
+    list.innerHTML = '';
+
+    if(!resources.length){
+        list.textContent = 'No resources found.';
+        return;
+    }
+
+    resources.forEach(resource => {
+
+        const card = document.createElement('div');
+        card.className = 'resource-card';
+
+        const title = document.createElement('h3');
+        title.textContent = resource.title || 'Untitled resource';
+
+        const category = document.createElement('p');
+        category.textContent = 'Category: ' + (resource.category || 'General');
+
+        const description = document.createElement('p');
+        description.textContent = resource.description || 'No description';
+
+        const link = document.createElement('p');
+
+        if(resource.resource_link){
+            const anchor = document.createElement('a');
+            anchor.href = resource.resource_link;
+            anchor.target = '_blank';
+            anchor.rel = 'noopener noreferrer';
+            anchor.textContent = 'Open resource';
+            link.appendChild(anchor);
+        }
+
+        const editButton = document.createElement('button');
+        editButton.className = 'edit-btn';
+        editButton.textContent = 'Edit';
+        editButton.addEventListener('click', () => editResource(resource));
+
+        const deleteButton = document.createElement('button');
+        deleteButton.className = 'delete-btn';
+        deleteButton.textContent = 'Delete';
+        deleteButton.addEventListener('click', () => deleteResource(resource.resource_id));
+
+        card.append(title,category,description,link,editButton,deleteButton);
+
+        list.appendChild(card);
+    });
+}
+
+function applyFilters(){
+    const term = document.getElementById('search').value.trim().toLowerCase();
+    const sort = document.getElementById('sort').value;
+
+    let rows = allResources.filter(resource =>
+        [
+            resource.resource_id,
+            resource.title,
+            resource.description,
+            resource.category,
+            resource.resource_link
+        ].some(value => String(value ?? '').toLowerCase().includes(term))
+    );
+
+    rows.sort((a,b) => {
+        if(sort === 'newest') return Number(b.resource_id)-Number(a.resource_id);
+        if(sort === 'oldest') return Number(a.resource_id)-Number(b.resource_id);
+        if(sort === 'title-asc') return String(a.title ?? '').localeCompare(String(b.title ?? ''));
+        if(sort === 'title-desc') return String(b.title ?? '').localeCompare(String(a.title ?? ''));
+        if(sort === 'category-asc') return String(a.category ?? '').localeCompare(String(b.category ?? ''));
+        return 0;
+    });
+
+    displayResources(rows);
+}
+
+async function loadResources(){
+    const list = document.getElementById('resourceList');
+
+    try{
+        const response = await fetch('/api/resources');
+
+        if(!response.ok){
+            throw new Error('Unable to fetch resources');
+        }
+
+        allResources = await response.json();
+        applyFilters();
+
+    }catch(error){
+        list.textContent = 'Unable to load resources.';
+    }
+}
+
+document.getElementById('resourceForm').addEventListener('submit', async function(event){
+
+    event.preventDefault();
+
+    const data = {
+        title: document.getElementById('title').value.trim(),
+        description: document.getElementById('description').value.trim(),
+        category: document.getElementById('category').value.trim(),
+        resource_link: document.getElementById('resourceLink').value.trim()
+    };
+
+    if(!data.title){
+        showMessage('Please enter a resource title.');
+        return;
+    }
+
+    const url = editingId
+        ? '/api/resources/' + editingId
+        : '/api/resources';
+
+    const method = editingId ? 'PUT' : 'POST';
+
+    try{
+        const response = await fetch(url,{
+            method: method,
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if(!response.ok){
+            showMessage(result.message || 'Operation failed.');
+            return;
+        }
+
+        showMessage(result.message || 'Resource saved successfully.');
+
+        resetForm();
+        await loadResources();
+
+    }catch(error){
+        showMessage('Something went wrong. Please try again.');
+    }
+});
+
+function editResource(resource){
+
+    editingId = resource.resource_id;
+
+    document.getElementById('title').value = resource.title || '';
+    document.getElementById('description').value = resource.description || '';
+    document.getElementById('category').value = resource.category || '';
+    document.getElementById('resourceLink').value = resource.resource_link || '';
+
+    document.getElementById('formHeading').textContent = 'Edit Resource';
+    document.getElementById('saveButton').textContent = 'Update Resource';
+    document.getElementById('cancelButton').hidden = false;
+
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function deleteResource(id){
+
+    if(!confirm('Are you sure you want to delete this resource?')){
+        return;
+    }
+
+    try{
+        const response = await fetch('/api/resources/' + id,{
+            method:'DELETE'
+        });
+
+        const result = await response.json();
+
+        showMessage(result.message || 'Delete operation failed.');
+
+        if(response.ok){
+            await loadResources();
+        }
+
+    }catch(error){
+        showMessage('Unable to delete resource.');
+    }
+}
+
+function resetForm(){
+
+    editingId = null;
+
+    document.getElementById('resourceForm').reset();
+    document.getElementById('formHeading').textContent = 'Add New Resource';
+    document.getElementById('saveButton').textContent = 'Add Resource';
+    document.getElementById('cancelButton').hidden = true;
+}
+
+function showMessage(message){
+    document.getElementById('message').textContent = message;
+}
+
+document.getElementById('search').addEventListener('input',applyFilters);
+document.getElementById('sort').addEventListener('change',applyFilters);
+
+async function initializePage(){
+    if(await checkAdmin()){
+        await loadResources();
+    }
+}
+
+initializePage();
+</script>
+
+</body>
+</html>

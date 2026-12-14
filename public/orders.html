@@ -1,0 +1,663 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowSphere | Order Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5eaff;
+            color: #382052;
+        }
+
+        header {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            color: #7626a8;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .back-btn, .switch-btn {
+            text-decoration: none;
+            color: white;
+            background: #7626a8;
+            padding: 10px 18px;
+            border-radius: 7px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .switch-btn {
+            background: #c13bc2;
+        }
+
+        .switch-btn.active {
+            background: #382052;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 35px auto;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #71677b;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(56,32,82,0.07);
+        }
+
+        .summary-card p {
+            color: #71677b;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h2 {
+            color: #7626a8;
+            font-size: 27px;
+        }
+
+        .table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px rgba(56,32,82,0.07);
+        }
+
+        .table-container h2 {
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            color: #7626a8;
+            background: #f5eaff;
+        }
+
+        select {
+            padding: 8px;
+            border: 1px solid #d8c6e5;
+            border-radius: 6px;
+            color: #382052;
+        }
+
+        button {
+            border: none;
+            background: #7626a8;
+            color: white;
+            padding: 9px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover, .back-btn:hover {
+            background: #a33bd1;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            color: #7626a8;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #71677b;
+        }
+
+        .details-btn {
+            background: #c13bc2;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 15px 4%;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            .table-container {
+                padding: 15px;
+            }
+
+            .heading h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <h2>GrowSphere</h2>
+
+    <div class="header-buttons">
+
+        <div id="switchButtons" style="display:none;">
+            <button class="switch-btn" id="ownerBtn" onclick="switchView('owner')">
+                Owner Orders
+            </button>
+
+            <button class="switch-btn" id="customerBtn" onclick="switchView('customer')">
+                My Orders
+            </button>
+        </div>
+
+        <a href="business-dashboard.html" class="back-btn" id="backButton">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</header>
+
+<div class="container">
+
+    <div class="heading">
+
+        <h1 id="pageTitle">Order Management</h1>
+
+        <p id="pageDescription">
+            View and manage your orders.
+        </p>
+
+    </div>
+
+    <div class="summary">
+
+        <div class="summary-card">
+            <p>Total Orders</p>
+            <h2 id="totalOrders">0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Pending Orders</p>
+            <h2 id="pendingOrders">0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Completed Orders</p>
+            <h2 id="completedOrders">0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Total Order Value</p>
+            <h2 id="totalValue">₹0.00</h2>
+        </div>
+
+    </div>
+
+    <div class="table-container">
+
+        <h2 id="tableTitle">Orders</h2>
+
+        <p class="message" id="message"></p>
+
+        <table>
+
+            <thead id="ordersHead"></thead>
+
+            <tbody id="ordersTable">
+                <tr>
+                    <td class="empty">Loading orders...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+let orders = [];
+let currentRole = '';
+let currentView = '';
+
+async function checkLogin() {
+
+    try {
+
+        const response = await fetch('/api/auth/me');
+
+        if (!response.ok) {
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        const user = await response.json();
+
+        currentRole = user.role;
+
+        if (!['business_owner', 'customer', 'both'].includes(currentRole)) {
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        if (currentRole === 'business_owner') {
+            currentView = 'owner';
+        }
+        else if (currentRole === 'customer') {
+            currentView = 'customer';
+        }
+        else {
+            const requestedView = new URLSearchParams(window.location.search).get('view');
+
+            currentView = requestedView === 'customer' ? 'customer' : 'owner';
+
+            document.getElementById('switchButtons').style.display = 'flex';
+        }
+
+        if (currentRole === 'both') {
+            document.getElementById('backButton').href = 'both-dashboard.html';
+        }
+        else if (currentRole === 'customer') {
+            document.getElementById('backButton').href = 'customer-dashboard.html';
+        }
+        else {
+            document.getElementById('backButton').href = 'business-dashboard.html';
+        }
+
+        return true;
+
+    }
+    catch (error) {
+
+        window.location.href = 'login.html';
+        return false;
+
+    }
+
+}
+
+function switchView(view) {
+
+    if (currentRole !== 'both') {
+        return;
+    }
+
+    currentView = view;
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('view', view);
+
+    window.history.replaceState({}, '', url);
+
+    loadOrders();
+
+}
+
+async function loadOrders() {
+
+    const message = document.getElementById('message');
+    const table = document.getElementById('ordersTable');
+
+    message.textContent = '';
+    table.innerHTML = '<tr><td class="empty">Loading orders...</td></tr>';
+
+    if (currentView === 'owner') {
+
+        document.getElementById('pageTitle').textContent = 'Order Management';
+        document.getElementById('pageDescription').textContent =
+            'View customer orders received by your business.';
+
+        document.getElementById('tableTitle').textContent = 'Customer Orders';
+
+    }
+    else {
+
+        document.getElementById('pageTitle').textContent = 'My Orders';
+        document.getElementById('pageDescription').textContent =
+            'View your purchases and track their status.';
+
+        document.getElementById('tableTitle').textContent = 'My Purchases';
+
+    }
+
+    document.getElementById('ownerBtn').classList.toggle('active', currentView === 'owner');
+    document.getElementById('customerBtn').classList.toggle('active', currentView === 'customer');
+
+    if (currentRole === 'both') {
+        document.getElementById('switchButtons').style.display = 'flex';
+    }
+
+    try {
+
+        const endpoint = currentView === 'owner'
+            ? '/api/orders/'
+            : '/api/orders/customer/my-orders';
+
+        const response = await fetch(endpoint);
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.textContent = data.message || 'Unable to load orders.';
+            table.innerHTML = '';
+            return;
+        }
+
+        orders = data;
+
+        displayOrders();
+        updateSummary();
+
+    }
+    catch (error) {
+
+        message.textContent = 'Unable to connect to the server.';
+        table.innerHTML = '';
+
+    }
+
+}
+
+function displayOrders() {
+
+    const table = document.getElementById('ordersTable');
+    const head = document.getElementById('ordersHead');
+
+    table.innerHTML = '';
+
+    if (currentView === 'owner') {
+
+        head.innerHTML = `
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        `;
+
+    }
+    else {
+
+        head.innerHTML = `
+            <tr>
+                <th>Order ID</th>
+                <th>Business</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Status</th>
+            </tr>
+        `;
+
+    }
+
+    if (orders.length === 0) {
+
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+
+        cell.colSpan = currentView === 'owner' ? 7 : 5;
+        cell.className = 'empty';
+        cell.textContent = currentView === 'owner'
+            ? 'No orders received yet.'
+            : 'You have not placed any orders yet.';
+
+        row.appendChild(cell);
+        table.appendChild(row);
+
+        return;
+
+    }
+
+    orders.forEach(function(order) {
+
+        const row = document.createElement('tr');
+
+        const date = new Date(order.order_date).toLocaleDateString();
+
+        if (currentView === 'owner') {
+
+            const statuses = [
+                'Pending',
+                'Processing',
+                'Completed',
+                'Cancelled'
+            ];
+
+            const options = statuses.map(function(status) {
+                return `
+                    <option value="${status}"
+                        ${order.status === status ? 'selected' : ''}>
+                        ${status}
+                    </option>
+                `;
+            }).join('');
+
+            row.innerHTML = `
+                <td>#${Number(order.order_id)}</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>₹${Number(order.total).toFixed(2)}</td>
+                <td>
+                    <select class="status-select">
+                        ${options}
+                    </select>
+                </td>
+                <td>
+                    <button class="details-btn">Details</button>
+                    <button class="update-btn">Update</button>
+                </td>
+            `;
+
+            row.children[1].textContent = order.customer_name || '';
+            row.children[2].textContent = order.customer_email || '';
+            row.children[3].textContent = date;
+
+            const statusSelect = row.querySelector('.status-select');
+
+            row.querySelector('.update-btn').addEventListener('click', function() {
+                updateStatus(order.order_id, statusSelect.value);
+            });
+
+            row.querySelector('.details-btn').addEventListener('click', function() {
+                viewOrderDetails(order.order_id);
+            });
+
+        }
+        else {
+
+            row.innerHTML = `
+                <td>#${Number(order.order_id)}</td>
+                <td></td>
+                <td></td>
+                <td>₹${Number(order.total).toFixed(2)}</td>
+                <td></td>
+            `;
+
+            row.children[1].textContent = order.business_name || '';
+            row.children[2].textContent = date;
+            row.children[4].textContent = order.status || '';
+
+        }
+
+        table.appendChild(row);
+
+    });
+
+}
+
+function updateSummary() {
+
+    document.getElementById('totalOrders').textContent = orders.length;
+
+    const pending = orders.filter(function(order) {
+        return order.status === 'Pending';
+    }).length;
+
+    const completed = orders.filter(function(order) {
+        return order.status === 'Completed';
+    }).length;
+
+    let total = 0;
+
+    orders.forEach(function(order) {
+        total += Number(order.total);
+    });
+
+    document.getElementById('pendingOrders').textContent = pending;
+    document.getElementById('completedOrders').textContent = completed;
+
+    document.getElementById('totalValue').textContent =
+        '₹' + total.toFixed(2);
+
+}
+
+async function updateStatus(orderId, status) {
+
+    const message = document.getElementById('message');
+
+    try {
+
+        const response = await fetch('/api/orders/' + orderId, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: status })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.textContent = data.message || 'Unable to update status.';
+            return;
+        }
+
+        message.textContent = 'Order status updated successfully!';
+
+        await loadOrders();
+
+    }
+    catch (error) {
+
+        message.textContent = 'Unable to connect to the server.';
+
+    }
+
+}
+
+async function viewOrderDetails(orderId) {
+
+    try {
+
+        const response = await fetch('/api/orders/' + orderId);
+        const items = await response.json();
+
+        if (!response.ok) {
+            alert(items.message || 'Unable to load order details.');
+            return;
+        }
+
+        if (items.length === 0) {
+            alert('No items found for this order.');
+            return;
+        }
+
+        let details = 'Order Details\n\n';
+
+        items.forEach(function(item) {
+
+            details +=
+                'Product: ' + item.product_name +
+                '\nQuantity: ' + item.quantity +
+                '\nUnit Price: ₹' + Number(item.unit_price).toFixed(2) +
+                '\n\n';
+
+        });
+
+        alert(details);
+
+    }
+    catch (error) {
+
+        alert('Unable to connect to the server.');
+
+    }
+
+}
+
+async function initializePage() {
+
+    const loggedIn = await checkLogin();
+
+    if (loggedIn) {
+        await loadOrders();
+    }
+
+}
+
+initializePage();
+
+</script>
+
+</body>
+</html>

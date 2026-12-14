@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowSphere | Business Management</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f5eaff;color:#382052}
+header{background:#382052;color:white;padding:20px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header a{color:white;text-decoration:none}
+main{max-width:1100px;margin:35px auto;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+h1{font-size:27px}
+p{color:#765b89;margin-top:7px}
+input,select{padding:12px;border:1px solid #d6c4e5;border-radius:8px;background:white;color:#382052;min-width:220px;max-width:100%}
+.card{background:white;padding:20px;border-radius:14px;box-shadow:0 5px 20px #38205212;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{text-align:left;padding:14px;border-bottom:1px solid #eee}
+th{color:#7626a8;background:#faf6ff}
+.message{text-align:center;padding:25px;color:#765b89}
+@media(max-width:600px){main{margin:15px auto;padding:12px}header{padding:17px}.controls,input,select{width:100%}}
+</style>
+</head>
+<body>
+
+<header>
+    <h2>GrowSphere Admin</h2>
+    <a href="/admin-dashboard.html">← Admin Dashboard</a>
+</header>
+
+<main>
+    <div class="top">
+        <div>
+            <h1>Business Management</h1>
+            <p>View registered businesses and their owners.</p>
+        </div>
+
+        <div class="controls">
+            <input type="search" id="search" placeholder="Search businesses...">
+
+            <select id="sort">
+                <option value="newest">Newest businesses first</option>
+                <option value="oldest">Oldest businesses first</option>
+                <option value="name-asc">Business name A–Z</option>
+                <option value="name-desc">Business name Z–A</option>
+                <option value="owner-asc">Owner name A–Z</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Business ID</th>
+                    <th>Business Name</th>
+                    <th>Owner</th>
+                    <th>Owner Email</th>
+                    <th>Contact</th>
+                </tr>
+            </thead>
+            <tbody id="businessTable">
+                <tr><td colspan="5" class="message">Loading businesses...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+let allBusinesses = [];
+
+async function checkAdmin(){
+    try{
+        const response = await fetch('/api/auth/me');
+
+        if(!response.ok){
+            location.href = '/login.html';
+            return false;
+        }
+
+        const user = await response.json();
+
+        if(user.role !== 'admin'){
+            alert('Admin access required');
+            location.href = '/login.html';
+            return false;
+        }
+
+        return true;
+    }catch(error){
+        location.href = '/login.html';
+        return false;
+    }
+}
+
+function escapeHTML(value){
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+    }[char]));
+}
+
+function displayBusinesses(rows){
+    const table = document.getElementById('businessTable');
+
+    if(!rows.length){
+        table.innerHTML = '<tr><td colspan="5" class="message">No businesses found.</td></tr>';
+        return;
+    }
+
+    table.innerHTML = rows.map(business => `
+        <tr>
+            <td>${escapeHTML(business.business_id)}</td>
+            <td>${escapeHTML(business.business_name)}</td>
+            <td>${escapeHTML(business.owner_name)}</td>
+            <td>${escapeHTML(business.owner_email)}</td>
+            <td>${escapeHTML(business.contact_details || 'Not provided')}</td>
+        </tr>
+    `).join('');
+}
+
+function applyFilters(){
+    const term = document.getElementById('search').value.trim().toLowerCase();
+    const sort = document.getElementById('sort').value;
+
+    let rows = allBusinesses.filter(business =>
+        [
+            business.business_id,
+            business.business_name,
+            business.owner_name,
+            business.owner_email,
+            business.contact_details
+        ].some(value => String(value ?? '').toLowerCase().includes(term))
+    );
+
+    rows.sort((a,b) => {
+        if(sort === 'newest') return Number(b.business_id)-Number(a.business_id);
+        if(sort === 'oldest') return Number(a.business_id)-Number(b.business_id);
+        if(sort === 'name-asc') return String(a.business_name ?? '').localeCompare(String(b.business_name ?? ''));
+        if(sort === 'name-desc') return String(b.business_name ?? '').localeCompare(String(a.business_name ?? ''));
+        if(sort === 'owner-asc') return String(a.owner_name ?? '').localeCompare(String(b.owner_name ?? ''));
+        return 0;
+    });
+
+    displayBusinesses(rows);
+}
+
+async function loadBusinesses(){
+    try{
+        const response = await fetch('/api/admin/businesses');
+
+        if(!response.ok) throw new Error('Unable to load businesses');
+
+        allBusinesses = await response.json();
+        applyFilters();
+
+    }catch(error){
+        document.getElementById('businessTable').innerHTML =
+        '<tr><td colspan="5" class="message">Failed to load businesses.</td></tr>';
+    }
+}
+
+document.getElementById('search').addEventListener('input',applyFilters);
+document.getElementById('sort').addEventListener('change',applyFilters);
+
+async function start(){
+    if(await checkAdmin()) await loadBusinesses();
+}
+
+start();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,728 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowSphere | Enquiries</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5eaff;
+            color: #382052;
+        }
+
+        header {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        header h2 {
+            color: #7626a8;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: white;
+            background: #7626a8;
+            padding: 10px 18px;
+            border-radius: 7px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #71677b;
+            line-height: 1.5;
+        }
+
+        .switch-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .switch-buttons button,
+        .primary-btn {
+            background: #7626a8;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .switch-buttons button.active {
+            background: #c13bc2;
+        }
+
+        .switch-buttons button:hover,
+        .primary-btn:hover,
+        .back-btn:hover {
+            background: #a33bd1;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(56,32,82,0.07);
+        }
+
+        .panel h2 {
+            color: #7626a8;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d8c6e5;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .enquiry-card {
+            border: 1px solid #eadcf3;
+            border-radius: 9px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .enquiry-card h3 {
+            color: #7626a8;
+            margin-bottom: 10px;
+        }
+
+        .enquiry-card p {
+            color: #71677b;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #f5eaff;
+            color: #7626a8;
+            font-size: 13px;
+            margin: 8px 0;
+        }
+
+        .status-select {
+            margin-top: 12px;
+            max-width: 220px;
+        }
+
+        .update-btn {
+            background: #c13bc2;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px 5px 12px 0;
+        }
+
+        .reply-box {
+            background: #fbf6ff;
+            border: 1px solid #eadcf3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .reply-box h4 {
+            color: #7626a8;
+            margin-bottom: 10px;
+        }
+
+        .reply-box textarea {
+            min-height: 90px;
+            margin-bottom: 10px;
+        }
+
+        .owner-reply {
+            background: #f5eaff;
+            border-left: 4px solid #c13bc2;
+            padding: 14px;
+            border-radius: 7px;
+            margin-top: 15px;
+        }
+
+        .owner-reply h4 {
+            color: #7626a8;
+            margin-bottom: 8px;
+        }
+
+        .message {
+            margin-bottom: 18px;
+            color: #7626a8;
+            line-height: 1.5;
+        }
+
+        .empty {
+            background: #fff;
+            padding: 30px;
+            border-radius: 9px;
+            text-align: center;
+            color: #71677b;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 15px 4%;
+            }
+
+            header h2 {
+                font-size: 20px;
+            }
+
+            .container {
+                width: 94%;
+                margin: 25px auto;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .heading h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>GrowSphere</h2>
+    <a href="login.html" class="back-btn" id="backButton">Back</a>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Enquiries</h1>
+        <p>Connect with businesses and manage your enquiries easily.</p>
+    </div>
+
+    <div class="switch-buttons hidden" id="switchButtons">
+        <button id="ownerButton" onclick="switchView('owner')">
+            Business Owner
+        </button>
+
+        <button id="customerButton" onclick="switchView('customer')">
+            Customer
+        </button>
+    </div>
+
+    <p class="message" id="message"></p>
+
+    <section id="customerSection" class="hidden">
+
+        <div class="panel">
+            <h2>Send an Enquiry</h2>
+
+            <form id="enquiryForm">
+
+                <label for="businessSelect">Select Business</label>
+
+                <select id="businessSelect" required>
+                    <option value="">Loading businesses...</option>
+                </select>
+
+                <label for="enquiryMessage">Your Message</label>
+
+                <textarea
+                    id="enquiryMessage"
+                    placeholder="Write your enquiry here..."
+                    required
+                    maxlength="2000"
+                ></textarea>
+
+                <button type="submit" class="primary-btn">
+                    Send Enquiry
+                </button>
+
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2>My Enquiries</h2>
+            <div id="myEnquiries">
+                <div class="empty">Loading your enquiries...</div>
+            </div>
+        </div>
+
+    </section>
+
+    <section id="ownerSection" class="hidden">
+
+        <div class="panel">
+            <h2>Received Enquiries</h2>
+
+            <div id="businessEnquiries">
+                <div class="empty">Loading received enquiries...</div>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+
+let currentRole = '';
+let currentView = '';
+
+async function checkLogin() {
+    try {
+        const response = await fetch('/api/auth/me');
+        const data = await response.json();
+
+        if (!response.ok) {
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        currentRole = data.role;
+
+        if (!['customer', 'business_owner', 'both'].includes(currentRole)) {
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        return true;
+    }
+    catch (error) {
+        window.location.href = 'login.html';
+        return false;
+    }
+}
+
+function showMessage(message) {
+    document.getElementById('message').textContent = message;
+}
+
+function switchView(view) {
+    currentView = view;
+
+    document.getElementById('customerSection').classList.add('hidden');
+    document.getElementById('ownerSection').classList.add('hidden');
+
+    document.getElementById('ownerButton').classList.remove('active');
+    document.getElementById('customerButton').classList.remove('active');
+
+    if (view === 'customer') {
+        document.getElementById('customerSection').classList.remove('hidden');
+        document.getElementById('customerButton').classList.add('active');
+
+        loadBusinesses();
+        loadMyEnquiries();
+    }
+    else {
+        document.getElementById('ownerSection').classList.remove('hidden');
+        document.getElementById('ownerButton').classList.add('active');
+
+        loadBusinessEnquiries();
+    }
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('view', view);
+    window.history.replaceState({}, '', url);
+}
+
+async function loadBusinesses() {
+    const select = document.getElementById('businessSelect');
+
+    select.innerHTML = '<option value="">Loading businesses...</option>';
+
+    try {
+        const response = await fetch('/api/catalog/businesses');
+        const businesses = await response.json();
+
+        if (!response.ok) {
+            select.innerHTML = '<option value="">Unable to load businesses</option>';
+            return;
+        }
+
+        select.innerHTML = '<option value="">Choose a business</option>';
+
+        businesses.forEach(function(business) {
+            const option = document.createElement('option');
+
+            option.value = business.business_id;
+            option.textContent = business.business_name;
+
+            select.appendChild(option);
+        });
+
+        if (businesses.length === 0) {
+            select.innerHTML = '<option value="">No businesses available</option>';
+        }
+    }
+    catch (error) {
+        select.innerHTML = '<option value="">Unable to connect to server</option>';
+    }
+}
+
+document.getElementById('enquiryForm').addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const businessId = document.getElementById('businessSelect').value;
+    const message = document.getElementById('enquiryMessage').value.trim();
+
+    if (!businessId || !message) {
+        showMessage('Please select a business and enter your message.');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/enquiries', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                business_id: Number(businessId),
+                message: message
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            showMessage(data.message || 'Unable to send enquiry.');
+            return;
+        }
+
+        showMessage('Your enquiry has been sent successfully!');
+        document.getElementById('enquiryMessage').value = '';
+
+        loadMyEnquiries();
+    }
+    catch (error) {
+        showMessage('Unable to connect to the server.');
+    }
+});
+
+async function loadMyEnquiries() {
+    const container = document.getElementById('myEnquiries');
+
+    container.innerHTML = '<div class="empty">Loading enquiries...</div>';
+
+    try {
+        const response = await fetch('/api/enquiries/my-enquiries');
+        const enquiries = await response.json();
+
+        if (!response.ok) {
+            container.textContent = enquiries.message || 'Unable to load enquiries.';
+            return;
+        }
+
+        container.innerHTML = '';
+
+        if (enquiries.length === 0) {
+            container.innerHTML = '<div class="empty">You have not sent any enquiries yet.</div>';
+            return;
+        }
+
+        enquiries.forEach(function(enquiry) {
+            const card = document.createElement('div');
+            card.className = 'enquiry-card';
+
+            const heading = document.createElement('h3');
+            heading.textContent = enquiry.business_name;
+
+            const message = document.createElement('p');
+            message.textContent = 'Your message: ' + enquiry.message;
+
+            const date = document.createElement('p');
+            date.textContent = 'Date: ' + new Date(enquiry.date).toLocaleString();
+
+            const status = document.createElement('span');
+            status.className = 'status';
+            status.textContent = enquiry.status || 'Pending';
+
+            card.appendChild(heading);
+            card.appendChild(message);
+            card.appendChild(date);
+            card.appendChild(status);
+
+            if (enquiry.reply) {
+                const replyBox = document.createElement('div');
+                replyBox.className = 'owner-reply';
+
+                const replyHeading = document.createElement('h4');
+                replyHeading.textContent = 'Reply from Business Owner';
+
+                const replyText = document.createElement('p');
+                replyText.textContent = enquiry.reply;
+
+                replyBox.appendChild(replyHeading);
+                replyBox.appendChild(replyText);
+
+                card.appendChild(replyBox);
+            }
+            else {
+                const waiting = document.createElement('p');
+                waiting.textContent = 'Waiting for the business owner to reply.';
+                card.appendChild(waiting);
+            }
+
+            container.appendChild(card);
+        });
+    }
+    catch (error) {
+        container.innerHTML = '<div class="empty">Unable to connect to the server.</div>';
+    }
+}
+
+async function loadBusinessEnquiries() {
+    const container = document.getElementById('businessEnquiries');
+
+    container.innerHTML = '<div class="empty">Loading enquiries...</div>';
+
+    try {
+        const response = await fetch('/api/enquiries/business-enquiries');
+        const enquiries = await response.json();
+
+        if (!response.ok) {
+            container.textContent = enquiries.message || 'Unable to load enquiries.';
+            return;
+        }
+
+        container.innerHTML = '';
+
+        if (enquiries.length === 0) {
+            container.innerHTML = '<div class="empty">No enquiries received yet.</div>';
+            return;
+        }
+
+        enquiries.forEach(function(enquiry) {
+            const card = document.createElement('div');
+            card.className = 'enquiry-card';
+
+            const heading = document.createElement('h3');
+            heading.textContent = 'Enquiry #' + enquiry.enquiry_id;
+
+            const customer = document.createElement('p');
+            customer.textContent = 'Customer: ' + enquiry.customer_name;
+
+            const email = document.createElement('p');
+            email.textContent = 'Email: ' + enquiry.customer_email;
+
+            const message = document.createElement('p');
+            message.textContent = 'Message: ' + enquiry.message;
+
+            const date = document.createElement('p');
+            date.textContent = 'Date: ' + new Date(enquiry.date).toLocaleString();
+
+            const status = document.createElement('span');
+            status.className = 'status';
+            status.textContent = enquiry.status || 'Pending';
+
+            const replyBox = document.createElement('div');
+            replyBox.className = 'reply-box';
+
+            const replyHeading = document.createElement('h4');
+            replyHeading.textContent = enquiry.reply ? 'Your Previous Reply' : 'Reply to Customer';
+
+            const replyTextarea = document.createElement('textarea');
+            replyTextarea.placeholder = 'Write your reply to the customer...';
+            replyTextarea.maxLength = 5000;
+            replyTextarea.value = enquiry.reply || '';
+
+            const replyButton = document.createElement('button');
+            replyButton.className = 'update-btn';
+            replyButton.textContent = enquiry.reply ? 'Update Reply' : 'Send Reply';
+
+            replyButton.addEventListener('click', function() {
+                sendEnquiryReply(enquiry.enquiry_id, replyTextarea.value);
+            });
+
+            replyBox.appendChild(replyHeading);
+            replyBox.appendChild(replyTextarea);
+            replyBox.appendChild(replyButton);
+
+            const select = document.createElement('select');
+            select.className = 'status-select';
+
+            ['Pending', 'Responded', 'Closed'].forEach(function(value) {
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = value;
+
+                if (value === enquiry.status) {
+                    option.selected = true;
+                }
+
+                select.appendChild(option);
+            });
+
+            const button = document.createElement('button');
+            button.className = 'update-btn';
+            button.textContent = 'Update Status';
+
+            button.addEventListener('click', function() {
+                updateEnquiryStatus(enquiry.enquiry_id, select.value);
+            });
+
+            card.appendChild(heading);
+            card.appendChild(customer);
+            card.appendChild(email);
+            card.appendChild(message);
+            card.appendChild(date);
+            card.appendChild(status);
+            card.appendChild(replyBox);
+            card.appendChild(select);
+            card.appendChild(button);
+
+            container.appendChild(card);
+        });
+    }
+    catch (error) {
+        container.innerHTML = '<div class="empty">Unable to connect to the server.</div>';
+    }
+}
+
+async function sendEnquiryReply(id, reply) {
+
+    if (!reply.trim()) {
+        showMessage('Please enter a reply before sending.');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/enquiries/' + id + '/reply', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                reply: reply.trim()
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            showMessage(data.message || 'Unable to send reply.');
+            return;
+        }
+
+        showMessage('Your reply has been sent successfully. The enquiry is now marked Responded.');
+        loadBusinessEnquiries();
+    }
+    catch (error) {
+        showMessage('Unable to connect to the server.');
+    }
+}
+
+async function updateEnquiryStatus(id, status) {
+    try {
+        const response = await fetch('/api/enquiries/' + id + '/status', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: status })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            showMessage(data.message || 'Unable to update status.');
+            return;
+        }
+
+        showMessage('Enquiry status updated successfully.');
+        loadBusinessEnquiries();
+    }
+    catch (error) {
+        showMessage('Unable to connect to the server.');
+    }
+}
+
+async function initializePage() {
+    const loggedIn = await checkLogin();
+
+    if (!loggedIn) {
+        return;
+    }
+
+    const backButton = document.getElementById('backButton');
+
+    if (currentRole === 'both') {
+        backButton.href = 'both-dashboard.html';
+
+        document.getElementById('switchButtons').classList.remove('hidden');
+
+        const requestedView = new URLSearchParams(window.location.search).get('view');
+
+        switchView(requestedView === 'customer' ? 'customer' : 'owner');
+    }
+    else if (currentRole === 'customer') {
+        backButton.href = 'customer-dashboard.html';
+        switchView('customer');
+    }
+    else {
+        backButton.href = 'business-dashboard.html';
+        switchView('owner');
+    }
+}
+
+initializePage();
+
+</script>
+
+</body>
+</html>

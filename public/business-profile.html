@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Profile | GrowSphere</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5eaff;
+            color: #382052;
+        }
+
+        .navbar {
+            background: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar img {
+            width: 150px;
+        }
+
+        .navbar a {
+            text-decoration: none;
+            color: white;
+            background: #7626a8;
+            padding: 12px 25px;
+            border-radius: 25px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 50px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+        }
+
+        h1 {
+            color: #382052;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #71677b;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        label {
+            display: block;
+            margin: 20px 0 8px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(90deg, #7626a8, #c13bc2);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        #message {
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 25px 15px;
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+        <a href="business-dashboard.html">Back to Dashboard</a>
+    </nav>
+
+    <div class="container">
+
+        <h1>Business Profile Management</h1>
+
+        <p class="description">
+            Manage your business information and keep your profile updated on GrowSphere.
+        </p>
+
+        <form id="profileForm">
+
+            <label for="businessName">Business Name</label>
+            <input type="text" id="businessName" required>
+
+            <label for="description">Business Description</label>
+            <textarea id="description" placeholder="Describe your business..."></textarea>
+
+            <label for="contactDetails">Contact Details</label>
+            <input type="text" id="contactDetails" placeholder="Enter your contact number or details">
+
+            <button type="submit">Save Business Profile</button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </div>
+
+<script>
+
+// Load existing business profile
+async function loadProfile() {
+
+    try {
+
+        const response = await fetch('/api/business/profile');
+
+        if (response.status === 401 || response.status === 403) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const data = await response.json();
+
+        if (data.business_id) {
+            document.getElementById('businessName').value = data.business_name || '';
+            document.getElementById('description').value = data.description || '';
+            document.getElementById('contactDetails').value = data.contact_details || '';
+        }
+
+    }
+    catch (error) {
+        document.getElementById('message').textContent =
+            'Unable to load business profile.';
+    }
+
+}
+
+// Save business profile
+document.getElementById('profileForm').addEventListener('submit', async function(event) {
+
+    event.preventDefault();
+
+    const business_name = document.getElementById('businessName').value;
+    const description = document.getElementById('description').value;
+    const contact_details = document.getElementById('contactDetails').value;
+
+    try {
+
+        const response = await fetch('/api/business/profile', {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+                business_name,
+                description,
+                contact_details
+            })
+
+        });
+
+        const result = await response.json();
+
+        document.getElementById('message').textContent = result.message;
+
+    }
+    catch (error) {
+
+        document.getElementById('message').textContent =
+            'Unable to save business profile.';
+
+    }
+
+});
+
+loadProfile();
+
+</script>
+
+</body>
+</html>

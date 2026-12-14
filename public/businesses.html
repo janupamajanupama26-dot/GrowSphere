@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowSphere | Explore Businesses</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5eaff;
+            color: #382052;
+        }
+
+        header {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        header h2 {
+            color: #7626a8;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: white;
+            background: #7626a8;
+            padding: 10px 18px;
+            border-radius: 7px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+            margin: 40px auto;
+        }
+
+        .heading {
+            margin-bottom: 28px;
+        }
+
+        .heading h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #71677b;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #d8c6e5;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .business-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+        .business-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(56,32,82,0.07);
+        }
+
+        .business-card h3 {
+            color: #7626a8;
+            margin-bottom: 12px;
+            font-size: 21px;
+        }
+
+        .business-card p {
+            color: #71677b;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .business-card button {
+            margin-top: 12px;
+            margin-right: 7px;
+            background: #7626a8;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .business-card .enquiry-btn {
+            background: #c13bc2;
+        }
+
+        .business-card button:hover,
+        .back-btn:hover {
+            background: #a33bd1;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            color: #7626a8;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+            text-align: center;
+            color: #71677b;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 15px 4%;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            .business-card button {
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>GrowSphere</h2>
+
+    <a href="customer-dashboard.html" class="back-btn" id="backButton">
+        Back to Dashboard
+    </a>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Explore Businesses</h1>
+        <p>Discover businesses and explore the products they offer.</p>
+    </div>
+
+    <input
+        type="text"
+        id="searchInput"
+        class="search-box"
+        placeholder="Search businesses..."
+    >
+
+    <p class="message" id="message"></p>
+
+    <div class="business-grid" id="businessGrid">
+        <div class="empty">Loading businesses...</div>
+    </div>
+
+</div>
+
+<script>
+
+let businesses = [];
+let currentRole = '';
+
+async function checkLogin() {
+    try {
+        const response = await fetch('/api/auth/me');
+        const data = await response.json();
+
+        if (!response.ok || !['customer', 'both'].includes(data.role)) {
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        currentRole = data.role;
+
+        if (currentRole === 'both') {
+            document.getElementById('backButton').href = 'both-dashboard.html';
+        }
+
+        return true;
+    }
+    catch (error) {
+        window.location.href = 'login.html';
+        return false;
+    }
+}
+
+async function loadBusinesses() {
+    const message = document.getElementById('message');
+    const grid = document.getElementById('businessGrid');
+
+    try {
+        const response = await fetch('/api/catalog/businesses');
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.textContent = data.message || 'Unable to load businesses.';
+            grid.innerHTML = '';
+            return;
+        }
+
+        businesses = data;
+        displayBusinesses(businesses);
+    }
+    catch (error) {
+        message.textContent = 'Unable to connect to the server.';
+        grid.innerHTML = '';
+    }
+}
+
+function displayBusinesses(list) {
+    const grid = document.getElementById('businessGrid');
+
+    grid.innerHTML = '';
+
+    if (list.length === 0) {
+        grid.innerHTML = `
+            <div class="empty">
+                No businesses found.
+            </div>
+        `;
+        return;
+    }
+
+    list.forEach(function(business) {
+        const card = document.createElement('div');
+        card.className = 'business-card';
+
+        const heading = document.createElement('h3');
+        heading.textContent = business.business_name;
+
+        const description = document.createElement('p');
+        description.textContent = business.description || 'No description available.';
+
+        const owner = document.createElement('p');
+        owner.textContent = 'Owner: ' + business.owner_name;
+
+        const contact = document.createElement('p');
+        contact.textContent = 'Contact: ' + (business.contact_details || 'Not provided');
+
+        const productsButton = document.createElement('button');
+        productsButton.textContent = 'View Products';
+
+        productsButton.addEventListener('click', function() {
+            window.location.href =
+                'products.html?business_id=' + business.business_id;
+        });
+
+        const enquiryButton = document.createElement('button');
+        enquiryButton.className = 'enquiry-btn';
+        enquiryButton.textContent = 'Send Enquiry';
+
+        enquiryButton.addEventListener('click', function() {
+            window.location.href = 'enquiries.html?view=customer';
+        });
+
+        card.appendChild(heading);
+        card.appendChild(description);
+        card.appendChild(owner);
+        card.appendChild(contact);
+        card.appendChild(productsButton);
+        card.appendChild(enquiryButton);
+
+        grid.appendChild(card);
+    });
+}
+
+document.getElementById('searchInput').addEventListener('input', function() {
+    const search = this.value.toLowerCase();
+
+    const filtered = businesses.filter(function(business) {
+        return business.business_name.toLowerCase().includes(search);
+    });
+
+    displayBusinesses(filtered);
+});
+
+async function initializePage() {
+    const loggedIn = await checkLogin();
+
+    if (loggedIn) {
+        await loadBusinesses();
+    }
+}
+
+initializePage();
+
+</script>
+
+</body>
+</html>

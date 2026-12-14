@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Platform Activities | GrowSphere</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f5eaff;color:#382052}
+.activity-container{max-width:1150px;margin:40px auto;padding:20px}
+.activity-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:20px}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+input,select{padding:12px;border:1px solid #d6c4e5;border-radius:8px;background:white;color:#382052;min-width:210px;max-width:100%}
+.activity-table-wrapper{overflow-x:auto;background:white;border-radius:14px;padding:15px;box-shadow:0 5px 20px #38205212}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{padding:15px;text-align:left;border-bottom:1px solid #eee}
+th{background:#f5eaff;color:#382052}
+.back-btn,.refresh-btn{padding:10px 18px;border:0;border-radius:8px;background:#7626a8;color:white;text-decoration:none;cursor:pointer}
+.status-message{text-align:center;padding:25px;color:#666}
+p{color:#765b89;margin-top:7px}
+@media(max-width:600px){
+    .activity-container{padding:12px;margin:20px auto}
+    .controls,input,select{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="activity-container">
+
+    <div class="activity-header">
+        <div>
+            <h1>Platform Activities</h1>
+            <p>Monitor recent activities across GrowSphere.</p>
+        </div>
+
+        <div class="controls">
+            <input type="search" id="search" placeholder="Search activities...">
+
+            <select id="sort">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="type-asc">Activity type A–Z</option>
+                <option value="user-asc">User name A–Z</option>
+            </select>
+
+            <button class="refresh-btn" onclick="loadActivities()">Refresh</button>
+            <a href="admin-dashboard.html" class="back-btn">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="activity-table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Activity ID</th>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Activity</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="activityTable">
+                <tr>
+                    <td colspan="6" class="status-message">Loading activities...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+let allActivities = [];
+
+async function checkAdmin(){
+    try{
+        const response = await fetch('/api/auth/me');
+
+        if(!response.ok){
+            location.href = 'login.html';
+            return false;
+        }
+
+        const user = await response.json();
+
+        if(user.role !== 'admin'){
+            location.href = 'login.html';
+            return false;
+        }
+
+        return true;
+
+    }catch(error){
+        location.href = 'login.html';
+        return false;
+    }
+}
+
+function escapeHTML(value){
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+    }[char]));
+}
+
+function applyFilters(){
+    const term = document.getElementById('search').value.trim().toLowerCase();
+    const sort = document.getElementById('sort').value;
+
+    let rows = allActivities.filter(activity =>
+        [
+            activity.activity_id,
+            activity.user_name,
+            activity.user_email,
+            activity.activity_type,
+            activity.description,
+            activity.created_at
+        ].some(value => String(value ?? '').toLowerCase().includes(term))
+    );
+
+    rows.sort((a,b) => {
+        if(sort === 'newest') return Number(b.activity_id)-Number(a.activity_id);
+        if(sort === 'oldest') return Number(a.activity_id)-Number(b.activity_id);
+        if(sort === 'type-asc') return String(a.activity_type ?? '').localeCompare(String(b.activity_type ?? ''));
+        if(sort === 'user-asc') return String(a.user_name ?? '').localeCompare(String(b.user_name ?? ''));
+        return 0;
+    });
+
+    const table = document.getElementById('activityTable');
+
+    if(!rows.length){
+        table.innerHTML = '<tr><td colspan="6" class="status-message">No activities found.</td></tr>';
+        return;
+    }
+
+    table.innerHTML = rows.map(activity => `
+        <tr>
+            <td>${escapeHTML(activity.activity_id)}</td>
+            <td>${escapeHTML(activity.user_name || 'Unknown')}</td>
+            <td>${escapeHTML(activity.user_email || '-')}</td>
+            <td>${escapeHTML(activity.activity_type || '-')}</td>
+            <td>${escapeHTML(activity.description || '-')}</td>
+            <td>${activity.created_at
+                ? escapeHTML(new Date(activity.created_at).toLocaleString())
+                : '-'}
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function loadActivities(){
+    const table = document.getElementById('activityTable');
+
+    table.innerHTML = '<tr><td colspan="6" class="status-message">Loading activities...</td></tr>';
+
+    try{
+        const response = await fetch('/api/admin/activities');
+        const data = await response.json();
+
+        if(!response.ok){
+            throw new Error(data.message || 'Unable to load activities');
+        }
+
+        if(!Array.isArray(data)){
+            throw new Error('Unexpected activities response');
+        }
+
+        allActivities = data;
+        applyFilters();
+
+    }catch(error){
+        table.innerHTML = `
+            <tr>
+                <td colspan="6" class="status-message">
+                    ${escapeHTML(error.message || 'Failed to load activities')}
+                </td>
+            </tr>
+        `;
+    }
+}
+
+document.getElementById('search').addEventListener('input',applyFilters);
+document.getElementById('sort').addEventListener('change',applyFilters);
+
+async function initializePage(){
+    if(await checkAdmin()){
+        await loadActivities();
+    }
+}
+
+initializePage();
+</script>
+
+</body>
+</html>

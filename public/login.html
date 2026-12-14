@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowSphere | Login</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .login-page {
+            min-height: 85vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            background: linear-gradient(120deg, #f5eaff, #fff0f7, #fff4ed);
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(70, 30, 100, 0.10);
+        }
+
+        .login-box h1 {
+            text-align: center;
+            color: #382052;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: #71677b;
+            margin-bottom: 25px;
+        }
+
+        .login-box label {
+            display: block;
+            margin: 15px 0 7px;
+            color: #39245d;
+            font-weight: 600;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dfd2e9;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .login-box input:focus {
+            border-color: #a33bd1;
+        }
+
+        .login-submit {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(90deg, #7626a8, #c13bc2);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #71677b;
+        }
+
+        .login-footer a {
+            color: #a33bd1;
+            font-weight: bold;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        @media(max-width: 550px) {
+            .login-box {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+
+        <div class="logo">
+            <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="about.html">About</a></li>
+        </ul>
+
+        <div class="nav-buttons">
+            <a href="register.html" class="register-btn">Get Started</a>
+        </div>
+
+    </nav>
+
+
+    <!-- LOGIN FORM -->
+    <section class="login-page">
+
+        <div class="login-box">
+
+            <h1>Welcome Back!</h1>
+
+            <p class="login-subtitle">
+                Login to your GrowSphere account.
+            </p>
+
+            <form id="loginForm">
+
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required>
+
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required>
+
+                <button type="submit" class="login-submit">
+                    Login
+                </button>
+
+                <p id="message"></p>
+
+            </form>
+
+            <p class="login-footer">
+                Don't have an account?
+                <a href="register.html">Register here</a>
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 GrowSphere. All rights reserved.</p>
+        <p>Your Business. Your Growth. Your Sphere.</p>
+    </footer>
+
+
+    <!-- LOGIN JAVASCRIPT -->
+    <script>
+
+        const form = document.getElementById('loginForm');
+        const message = document.getElementById('message');
+
+        form.addEventListener('submit', async function(event) {
+
+            event.preventDefault();
+
+            message.style.color = '#7626a8';
+            message.textContent = 'Logging in...';
+
+            const loginData = {
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+
+                const response = await fetch('/api/auth/login', {
+
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify(loginData)
+
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+
+                    message.style.color = 'green';
+                    message.textContent = result.message;
+
+                    window.location.href = result.redirect;
+
+                }
+                else {
+
+                    message.style.color = 'red';
+                    message.textContent = result.message;
+
+                }
+
+            }
+            catch (error) {
+
+                message.style.color = 'red';
+                message.textContent = 'Unable to connect to the server.';
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

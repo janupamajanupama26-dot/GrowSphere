@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowSphere | Learning Resources</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .resources-page {
+            min-height: 80vh;
+            padding: 45px 6%;
+            background: #faf7fc;
+        }
+
+        .heading {
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            color: #382052;
+            font-size: 32px;
+        }
+
+        .heading p {
+            color: #71677b;
+            margin-top: 8px;
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+        .resource-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #eee3f5;
+            box-shadow: 0 4px 15px rgba(70, 30, 100, 0.06);
+        }
+
+        .resource-card h3 {
+            color: #7626a8;
+            margin: 12px 0;
+        }
+
+        .resource-card p {
+            color: #71677b;
+            line-height: 1.6;
+        }
+
+        .category {
+            color: #c13bc2;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .resource-link {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 10px 18px;
+            background: #7626a8;
+            color: white;
+            border-radius: 20px;
+            text-decoration: none;
+        }
+
+        .message {
+            color: #71677b;
+            padding: 20px 0;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #7626a8;
+            font-weight: bold;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+        </div>
+    </nav>
+
+    <main class="resources-page">
+
+        <a href="index.html" class="back-link">← Home</a>
+
+        <div class="heading">
+            <h1>Learning Resources</h1>
+            <p>Discover useful materials to learn, improve and grow your business.</p>
+        </div>
+
+        <div id="resourceGrid" class="resource-grid">
+            <p class="message">Loading learning resources...</p>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 GrowSphere. All rights reserved.</p>
+        <p>Your Business. Your Growth. Your Sphere.</p>
+    </footer>
+
+    <script>
+        async function loadResources() {
+            const grid = document.getElementById('resourceGrid');
+
+            try {
+                const response = await fetch('/api/resources');
+
+                if (response.status === 401) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Unable to load resources');
+                }
+
+                const resources = await response.json();
+
+                grid.innerHTML = '';
+
+                if (resources.length === 0) {
+                    grid.innerHTML = '<p class="message">No learning resources available yet.</p>';
+                    return;
+                }
+
+                resources.forEach(function(resource) {
+                    const card = document.createElement('div');
+                    card.className = 'resource-card';
+
+                    const category = document.createElement('span');
+                    category.className = 'category';
+                    category.textContent = resource.category || 'General';
+
+                    const title = document.createElement('h3');
+                    title.textContent = resource.title;
+
+                    const description = document.createElement('p');
+                    description.textContent = resource.description || 'Explore this learning material.';
+
+                    card.appendChild(category);
+                    card.appendChild(title);
+                    card.appendChild(description);
+
+                    if (resource.resource_link) {
+                        try {
+                            const url = new URL(resource.resource_link);
+
+                            if (url.protocol === 'https:' || url.protocol === 'http:') {
+                                const link = document.createElement('a');
+                                link.href = url.href;
+                                link.target = '_blank';
+                                link.rel = 'noopener noreferrer';
+                                link.className = 'resource-link';
+                                link.textContent = 'Explore Resource';
+                                card.appendChild(link);
+                            }
+                        }
+                        catch (error) {
+                            // Do not display invalid resource links.
+                        }
+                    }
+
+                    grid.appendChild(card);
+                });
+            }
+            catch (error) {
+                grid.innerHTML = '<p class="message">Unable to load resources. Please try again.</p>';
+            }
+        }
+
+        loadResources();
+    </script>
+
+</body>
+</html>
