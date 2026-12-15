@@ -3,23 +3,23 @@
    GROWSPHERE RESPONSIVE NAVIGATION
 ========================================= */
 
-/* DESKTOP NAVBAR */
-
 .navbar {
     width: 100%;
     min-height: 150px;
-    padding: 12px 0;
+    padding: 10px 3%;
     display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 15px;
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 1000;
     background: #ffffff;
+    box-shadow: 0 3px 15px rgba(50, 20, 80, 0.08);
+    box-sizing: border-box;
 }
-
-/* LOGO */
 
 .navbar .logo {
     flex-shrink: 0;
@@ -39,7 +39,7 @@
     height: auto;
     object-fit: contain;
     margin: 0;
-    transform: translateX(-150px);
+    transform: translateX(-42px);
 }
 
 /* NAVIGATION MENU */
@@ -51,8 +51,6 @@
     gap: 28px;
     flex: 1;
 }
-
-/* NAVIGATION LINKS */
 
 .navbar .nav-links {
     display: flex;
@@ -75,7 +73,7 @@
     color: #c13bc2;
 }
 
-/* LOGIN AND REGISTER BUTTONS */
+/* BUTTONS */
 
 .navbar .nav-buttons {
     display: flex;
@@ -83,7 +81,7 @@
     gap: 12px;
 }
 
-/* HAMBURGER BUTTON */
+/* HAMBURGER */
 
 .menu-toggle {
     display: none;
@@ -99,24 +97,24 @@
     justify-content: center;
     line-height: 1;
     transition: background 0.3s ease;
+    flex-shrink: 0;
 }
 
 .menu-toggle:hover {
     background: #c13bc2;
 }
 
-/* =========================================
-   TABLET AND MOBILE
-========================================= */
+/* TABLET AND MOBILE */
 
 @media (max-width: 900px) {
 
     .navbar {
         min-height: auto;
         padding: 10px 3%;
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        gap: 10px;
     }
-
-    /* MOBILE LOGO */
 
     .navbar .logo img {
         width: 300px;
@@ -125,13 +123,9 @@
         transform: translateX(0);
     }
 
-    /* SHOW HAMBURGER */
-
     .menu-toggle {
         display: flex;
     }
-
-    /* HIDDEN MENU */
 
     .nav-menu {
         display: none;
@@ -148,26 +142,10 @@
         box-shadow: 0 8px 22px rgba(56, 32, 82, 0.12);
     }
 
-    /* OPEN MENU */
-
     .nav-menu.active {
         display: flex;
         animation: menuAppear 0.3s ease;
     }
-
-    @keyframes menuAppear {
-        from {
-            opacity: 0;
-            transform: translateY(-8px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    /* MOBILE LINKS */
 
     .navbar .nav-links {
         flex-direction: column;
@@ -186,8 +164,6 @@
         border-bottom: 1px solid #eee0f5;
     }
 
-    /* MOBILE BUTTONS */
-
     .navbar .nav-buttons {
         flex-direction: column;
         align-items: stretch;
@@ -202,9 +178,19 @@
     }
 }
 
-/* =========================================
-   SMALL MOBILE SCREENS
-========================================= */
+@keyframes menuAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* SMALL PHONES */
 
 @media (max-width: 480px) {
 

@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,33 +18,90 @@
         body {
             background: #f5eaff;
             color: #382052;
+            overflow-x: hidden;
         }
 
+        /* NAVBAR */
+
         header {
-            background: white;
-            padding: 18px 6%;
+            width: 100%;
+            min-height: 90px;
+            padding: 10px 5%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            gap: 20px;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
         }
 
-        header h2 {
+        .logo {
+            flex-shrink: 0;
+            margin-right: auto;
+        }
+
+        .logo img {
+            display: block;
+            width: 190px;
+            max-width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 22px;
+        }
+
+        .nav-menu a {
             color: #7626a8;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .nav-menu a:hover {
+            color: #c13bc2;
         }
 
         .back-btn {
-            text-decoration: none;
-            color: white;
+            color: white !important;
             background: #7626a8;
-            padding: 10px 18px;
-            border-radius: 7px;
+            padding: 11px 18px;
+            border-radius: 22px;
         }
+
+        .back-btn:hover {
+            background: #a33bd1;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 44px;
+            height: 42px;
+            border: none;
+            background: #7626a8;
+            color: white;
+            font-size: 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* MAIN CONTENT */
 
         .container {
             width: 90%;
             max-width: 1150px;
             margin: 40px auto;
+            min-height: 70vh;
         }
 
         .heading {
@@ -69,6 +127,10 @@
             outline: none;
         }
 
+        .search-box:focus {
+            border-color: #a33bd1;
+        }
+
         .business-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -79,7 +141,7 @@
             background: white;
             padding: 25px;
             border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(56,32,82,0.07);
+            box-shadow: 0 3px 12px rgba(56,32,82,.07);
         }
 
         .business-card h3 {
@@ -109,8 +171,7 @@
             background: #c13bc2;
         }
 
-        .business-card button:hover,
-        .back-btn:hover {
+        .business-card button:hover {
             background: #a33bd1;
         }
 
@@ -125,19 +186,99 @@
             border-radius: 10px;
             text-align: center;
             color: #71677b;
+            grid-column: 1 / -1;
         }
 
-        @media(max-width: 600px) {
+        footer {
+            background: white;
+            padding: 20px;
+            text-align: center;
+            color: #71677b;
+        }
+
+        /* TABLET AND MOBILE NAVIGATION */
+
+        @media (max-width: 1024px) {
+
             header {
-                padding: 15px 4%;
+                min-height: 85px;
+                padding: 10px 4%;
+                flex-wrap: wrap;
+                gap: 0;
             }
+
+            .logo img {
+                width: 175px;
+                max-width: 65vw;
+            }
+
+            .menu-toggle {
+                display: flex;
+                margin-left: 12px;
+            }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                width: 100%;
+                padding: 20px 6%;
+                background: white;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                box-shadow: 0 8px 15px rgba(56,32,82,.12);
+                border-top: 1px solid #eee3f5;
+            }
+
+            .nav-menu.active {
+                display: flex;
+                animation: menuAppear 0.25s ease;
+            }
+
+            .nav-menu a {
+                display: block;
+                width: 100%;
+                padding: 14px 5px;
+                border-bottom: 1px solid #eee3f5;
+            }
+
+            .nav-menu .back-btn {
+                text-align: center;
+                margin-bottom: 10px;
+                border-bottom: none;
+            }
+        }
+
+        @keyframes menuAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* SMALL SCREENS */
+
+        @media (max-width: 550px) {
 
             .container {
                 width: 94%;
+                margin: 28px auto;
             }
 
-            .business-card button {
-                margin-bottom: 5px;
+            .heading h1 {
+                font-size: 26px;
+            }
+
+            .business-card {
+                padding: 20px;
             }
         }
     </style>
@@ -145,166 +286,301 @@
 
 <body>
 
-<header>
-    <h2>GrowSphere</h2>
+    <!-- NAVIGATION -->
 
-    <a href="customer-dashboard.html" class="back-btn" id="backButton">
-        Back to Dashboard
-    </a>
-</header>
+    <header>
 
-<div class="container">
+        <div class="logo">
+            <a href="customer-dashboard.html">
+                <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+            </a>
+        </div>
 
-    <div class="heading">
-        <h1>Explore Businesses</h1>
-        <p>Discover businesses and explore the products they offer.</p>
-    </div>
+        <button class="menu-toggle" id="menuToggle"
+            type="button"
+            aria-label="Open navigation"
+            aria-expanded="false"
+            aria-controls="navMenu">
+            ☰
+        </button>
 
-    <input
-        type="text"
-        id="searchInput"
-        class="search-box"
-        placeholder="Search businesses..."
-    >
+        <nav class="nav-menu" id="navMenu">
 
-    <p class="message" id="message"></p>
+            <a href="customer-dashboard.html" id="backButton" class="back-btn">
+                Back to Dashboard
+            </a>
 
-    <div class="business-grid" id="businessGrid">
-        <div class="empty">Loading businesses...</div>
-    </div>
+            <a href="businesses.html">Businesses</a>
+            <a href="customer-products.html">Browse Products</a>
+            <a href="orders.html">My Orders</a>
+            <a href="enquiries.html">My Enquiries</a>
+            <a href="customer-profile.html">My Profile</a>
 
-</div>
+        </nav>
 
-<script>
+    </header>
 
-let businesses = [];
-let currentRole = '';
+    <!-- BUSINESS CONTENT -->
 
-async function checkLogin() {
-    try {
-        const response = await fetch('/api/auth/me');
-        const data = await response.json();
+    <main class="container">
 
-        if (!response.ok || !['customer', 'both'].includes(data.role)) {
-            window.location.href = 'login.html';
-            return false;
+        <div class="heading">
+            <h1>Explore Businesses</h1>
+            <p>Discover businesses and explore the products they offer.</p>
+        </div>
+
+        <input
+            type="text"
+            id="searchInput"
+            class="search-box"
+            placeholder="Search businesses...">
+
+        <p class="message" id="message"></p>
+
+        <div class="business-grid" id="businessGrid">
+            <div class="empty">Loading businesses...</div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer>
+        <p>© 2026 GrowSphere. All rights reserved.</p>
+    </footer>
+
+    <!-- HAMBURGER -->
+
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+
+        menuToggle.addEventListener('click', function() {
+
+            const isOpen = navMenu.classList.toggle('active');
+
+            menuToggle.setAttribute('aria-expanded', isOpen);
+            menuToggle.setAttribute(
+                'aria-label',
+                isOpen ? 'Close navigation' : 'Open navigation'
+            );
+
+            menuToggle.innerHTML = isOpen ? '&times;' : '&#9776;';
+
+        });
+
+        navMenu.querySelectorAll('a').forEach(function(link) {
+
+            link.addEventListener('click', function() {
+
+                navMenu.classList.remove('active');
+                menuToggle.setAttribute('aria-expanded', 'false');
+                menuToggle.innerHTML = '&#9776;';
+
+            });
+
+        });
+
+        document.addEventListener('keydown', function(event) {
+
+            if (event.key === 'Escape') {
+
+                navMenu.classList.remove('active');
+                menuToggle.setAttribute('aria-expanded', 'false');
+                menuToggle.innerHTML = '&#9776;';
+
+            }
+
+        });
+
+        window.addEventListener('resize', function() {
+
+            if (window.innerWidth > 1024) {
+
+                navMenu.classList.remove('active');
+                menuToggle.setAttribute('aria-expanded', 'false');
+                menuToggle.innerHTML = '&#9776;';
+
+            }
+
+        });
+    </script>
+
+    <!-- BUSINESS DATA AND AUTHENTICATION -->
+
+    <script>
+        let businesses = [];
+        let currentRole = '';
+
+        async function checkLogin() {
+
+            try {
+
+                const response = await fetch('/api/auth/me');
+                const data = await response.json();
+
+                if (!response.ok ||
+                    !['customer', 'both'].includes(data.role)) {
+
+                    window.location.href = 'login.html';
+                    return false;
+
+                }
+
+                currentRole = data.role;
+
+                if (currentRole === 'both') {
+                    document.getElementById('backButton').href =
+                        'both-dashboard.html';
+                }
+
+                return true;
+
+            }
+            catch (error) {
+
+                window.location.href = 'login.html';
+                return false;
+
+            }
+
         }
 
-        currentRole = data.role;
+        async function loadBusinesses() {
 
-        if (currentRole === 'both') {
-            document.getElementById('backButton').href = 'both-dashboard.html';
+            const message = document.getElementById('message');
+            const grid = document.getElementById('businessGrid');
+
+            try {
+
+                const response = await fetch('/api/catalog/businesses');
+                const data = await response.json();
+
+                if (!response.ok) {
+
+                    message.textContent =
+                        data.message || 'Unable to load businesses.';
+
+                    grid.innerHTML = '';
+                    return;
+
+                }
+
+                businesses = Array.isArray(data) ? data : [];
+                displayBusinesses(businesses);
+
+            }
+            catch (error) {
+
+                message.textContent =
+                    'Unable to connect to the server.';
+
+                grid.innerHTML = '';
+
+            }
+
         }
 
-        return true;
-    }
-    catch (error) {
-        window.location.href = 'login.html';
-        return false;
-    }
-}
+        function displayBusinesses(list) {
 
-async function loadBusinesses() {
-    const message = document.getElementById('message');
-    const grid = document.getElementById('businessGrid');
-
-    try {
-        const response = await fetch('/api/catalog/businesses');
-        const data = await response.json();
-
-        if (!response.ok) {
-            message.textContent = data.message || 'Unable to load businesses.';
+            const grid = document.getElementById('businessGrid');
             grid.innerHTML = '';
-            return;
+
+            if (list.length === 0) {
+
+                grid.innerHTML =
+                    '<div class="empty">No businesses found.</div>';
+
+                return;
+
+            }
+
+            list.forEach(function(business) {
+
+                const card = document.createElement('div');
+                card.className = 'business-card';
+
+                const heading = document.createElement('h3');
+                heading.textContent = business.business_name;
+
+                const description = document.createElement('p');
+                description.textContent =
+                    business.description || 'No description available.';
+
+                const owner = document.createElement('p');
+                owner.textContent =
+                    'Owner: ' + (business.owner_name || 'Not provided');
+
+                const contact = document.createElement('p');
+                contact.textContent =
+                    'Contact: ' +
+                    (business.contact_details || 'Not provided');
+
+                const productsButton = document.createElement('button');
+                productsButton.textContent = 'View Products';
+
+                productsButton.addEventListener('click', function() {
+
+                    window.location.href =
+                        'customer-products.html?business_id=' +
+                        encodeURIComponent(business.business_id);
+
+                });
+
+                const enquiryButton = document.createElement('button');
+                enquiryButton.className = 'enquiry-btn';
+                enquiryButton.textContent = 'Send Enquiry';
+
+                enquiryButton.addEventListener('click', function() {
+
+                    window.location.href =
+                        'enquiries.html?view=customer&business_id=' +
+                        encodeURIComponent(business.business_id);
+
+                });
+
+                card.appendChild(heading);
+                card.appendChild(description);
+                card.appendChild(owner);
+                card.appendChild(contact);
+                card.appendChild(productsButton);
+                card.appendChild(enquiryButton);
+
+                grid.appendChild(card);
+
+            });
+
         }
 
-        businesses = data;
-        displayBusinesses(businesses);
-    }
-    catch (error) {
-        message.textContent = 'Unable to connect to the server.';
-        grid.innerHTML = '';
-    }
-}
+        document.getElementById('searchInput').addEventListener(
+            'input',
+            function() {
 
-function displayBusinesses(list) {
-    const grid = document.getElementById('businessGrid');
+                const search = this.value.toLowerCase();
 
-    grid.innerHTML = '';
+                const filtered = businesses.filter(function(business) {
 
-    if (list.length === 0) {
-        grid.innerHTML = `
-            <div class="empty">
-                No businesses found.
-            </div>
-        `;
-        return;
-    }
+                    return (business.business_name || '')
+                        .toLowerCase()
+                        .includes(search);
 
-    list.forEach(function(business) {
-        const card = document.createElement('div');
-        card.className = 'business-card';
+                });
 
-        const heading = document.createElement('h3');
-        heading.textContent = business.business_name;
+                displayBusinesses(filtered);
 
-        const description = document.createElement('p');
-        description.textContent = business.description || 'No description available.';
+            }
+        );
 
-        const owner = document.createElement('p');
-        owner.textContent = 'Owner: ' + business.owner_name;
+        async function initializePage() {
 
-        const contact = document.createElement('p');
-        contact.textContent = 'Contact: ' + (business.contact_details || 'Not provided');
+            if (await checkLogin()) {
+                await loadBusinesses();
+            }
 
-        const productsButton = document.createElement('button');
-        productsButton.textContent = 'View Products';
+        }
 
-        productsButton.addEventListener('click', function() {
-            window.location.href =
-                'products.html?business_id=' + business.business_id;
-        });
-
-        const enquiryButton = document.createElement('button');
-        enquiryButton.className = 'enquiry-btn';
-        enquiryButton.textContent = 'Send Enquiry';
-
-        enquiryButton.addEventListener('click', function() {
-            window.location.href = 'enquiries.html?view=customer';
-        });
-
-        card.appendChild(heading);
-        card.appendChild(description);
-        card.appendChild(owner);
-        card.appendChild(contact);
-        card.appendChild(productsButton);
-        card.appendChild(enquiryButton);
-
-        grid.appendChild(card);
-    });
-}
-
-document.getElementById('searchInput').addEventListener('input', function() {
-    const search = this.value.toLowerCase();
-
-    const filtered = businesses.filter(function(business) {
-        return business.business_name.toLowerCase().includes(search);
-    });
-
-    displayBusinesses(filtered);
-});
-
-async function initializePage() {
-    const loggedIn = await checkLogin();
-
-    if (loggedIn) {
-        await loadBusinesses();
-    }
-}
-
-initializePage();
-
-</script>
+        initializePage();
+    </script>
 
 </body>
 </html>

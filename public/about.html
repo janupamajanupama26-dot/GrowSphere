@@ -1,59 +1,71 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>GrowSphere | About Us</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/navbar.css">
 
     <style>
-
-        /* ABOUT PAGE ONLY */
-
         .about-page {
             color: #382052;
-            background: #ffffff;
+            background: #fff;
+            overflow: hidden;
         }
 
-        /* HERO SECTION */
-
         .about-hero {
-            min-height: 570px;
+            min-height: 540px;
             position: relative;
             display: flex;
             align-items: center;
-            padding: 90px 8%;
+            padding: 85px 8%;
+            isolation: isolate;
+            overflow: hidden;
             background:
-                linear-gradient(
-                    rgba(30, 17, 45, 0.72),
-                    rgba(30, 17, 45, 0.72)
-                ),
+                linear-gradient(90deg,
+                    rgba(30, 17, 45, .88),
+                    rgba(56, 32, 82, .68)),
                 url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1800&q=85");
-
             background-size: cover;
             background-position: center;
         }
 
+        .about-hero::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 330px;
+            height: 330px;
+            right: 7%;
+            bottom: -180px;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 50%;
+            box-shadow:
+                0 0 0 35px rgba(255,255,255,.04),
+                0 0 0 75px rgba(255,255,255,.03);
+            animation: heroCircle 9s ease-in-out infinite;
+        }
+
         .about-hero-content {
-            max-width: 750px;
+            max-width: 760px;
             color: white;
+            animation: heroEnter .9s ease both;
         }
 
         .about-hero .section-label {
             color: #f08a45;
             font-weight: 700;
             letter-spacing: 2px;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
         }
 
         .about-hero h1 {
             font-size: clamp(38px, 5vw, 62px);
             line-height: 1.15;
-            margin-bottom: 25px;
+            margin-bottom: 23px;
             color: white;
         }
 
@@ -64,18 +76,22 @@
 
         .about-hero-content > p:not(.section-label) {
             font-size: 17px;
-            line-height: 1.8;
+            line-height: 1.85;
             max-width: 650px;
-            margin-bottom: 32px;
+            margin-bottom: 30px;
             color: #f5eaff;
         }
 
         .about-hero .register-btn {
             display: inline-block;
             text-decoration: none;
+            transition: transform .3s ease, box-shadow .3s ease;
         }
 
-        /* COMMON SECTIONS */
+        .about-hero .register-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,.2);
+        }
 
         .about-section {
             padding: 85px 8%;
@@ -86,14 +102,14 @@
             font-size: 13px;
             font-weight: 700;
             letter-spacing: 2px;
-            margin-bottom: 16px;
+            margin-bottom: 15px;
         }
 
         .about-section h2 {
             font-size: clamp(28px, 3vw, 40px);
             line-height: 1.3;
             color: #382052;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
         }
 
         .about-section p {
@@ -102,10 +118,8 @@
             color: #665b72;
         }
 
-        /* WHO WE ARE */
-
         .about-intro {
-            max-width: 950px;
+            max-width: 900px;
             margin: auto;
             text-align: center;
         }
@@ -114,10 +128,10 @@
             margin-bottom: 15px;
         }
 
-        /* MISSION AND VISION */
-
         .about-purpose {
-            background: #f5eaff;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #f5eaff, #fff0f7);
             padding: 85px 8%;
         }
 
@@ -143,21 +157,41 @@
             margin: auto;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 55px;
+            gap: 30px;
         }
 
         .purpose-item {
-            padding: 10px 25px;
+            position: relative;
+            padding: 32px;
+            border-radius: 17px;
+            background: rgba(255,255,255,.82);
+            border: 1px solid #ead9f4;
+            box-shadow: 0 7px 22px rgba(56,32,82,.06);
+            transition: transform .35s ease, box-shadow .35s ease;
         }
 
-        .purpose-item:first-child {
-            border-right: 1px solid #d8c6e5;
+        .purpose-item:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 15px 30px rgba(118,38,168,.12);
+        }
+
+        .purpose-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 23px;
+            background: linear-gradient(135deg, #a33bd1, #7626a8);
+            margin-bottom: 20px;
         }
 
         .purpose-item h3 {
             font-size: 25px;
             color: #7626a8;
-            margin-bottom: 16px;
+            margin-bottom: 13px;
         }
 
         .purpose-item p {
@@ -165,20 +199,18 @@
             line-height: 1.9;
         }
 
-        /* WHAT WE OFFER */
-
         .about-offer {
             padding: 85px 8%;
         }
 
         .offer-heading {
             max-width: 750px;
-            margin-bottom: 45px;
+            margin-bottom: 35px;
         }
 
         .offer-heading h2 {
             font-size: clamp(28px, 3vw, 40px);
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             color: #382052;
         }
 
@@ -197,6 +229,11 @@
         .offer-item {
             padding: 23px 0;
             border-bottom: 1px solid #e8ddef;
+            transition: transform .3s ease;
+        }
+
+        .offer-item:hover {
+            transform: translateX(6px);
         }
 
         .offer-item h3 {
@@ -211,8 +248,6 @@
             font-size: 15px;
         }
 
-        /* WHY GROWSPHERE */
-
         .about-why {
             background: #fff0f7;
             padding: 85px 8%;
@@ -225,7 +260,7 @@
 
         .why-content h2 {
             font-size: clamp(28px, 3vw, 40px);
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             color: #382052;
         }
 
@@ -246,7 +281,7 @@
         .why-content li {
             color: #39245d;
             line-height: 1.6;
-            padding-left: 25px;
+            padding-left: 27px;
             position: relative;
         }
 
@@ -258,68 +293,117 @@
             font-weight: bold;
         }
 
-        /* CALL TO ACTION */
-
         .about-cta {
-            padding: 90px 8%;
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            padding: 85px 8%;
             text-align: center;
-            background: #382052;
+            background: linear-gradient(120deg, #382052, #7626a8, #c13bc2);
             color: white;
         }
 
+        .about-cta::before,
+        .about-cta::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 50%;
+            animation: heroCircle 9s ease-in-out infinite;
+        }
+
+        .about-cta::before {
+            width: 260px;
+            height: 260px;
+            top: -150px;
+            left: 8%;
+        }
+
+        .about-cta::after {
+            width: 330px;
+            height: 330px;
+            right: 5%;
+            bottom: -220px;
+        }
+
         .about-cta .section-label {
-            color: #f08a45;
+            color: #ffd4ec;
             font-weight: 700;
             letter-spacing: 2px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .about-cta h2 {
             font-size: clamp(28px, 3vw, 40px);
             color: white;
-            margin-bottom: 18px;
+            margin-bottom: 17px;
         }
 
         .about-cta > p:not(.section-label) {
             color: #f5eaff;
             line-height: 1.8;
-            margin-bottom: 28px;
+            margin-bottom: 27px;
         }
 
         .about-cta .register-btn {
             display: inline-block;
             text-decoration: none;
+            transition: transform .3s ease;
         }
 
-        /* RESPONSIVE DESIGN */
+        .about-cta .register-btn:hover {
+            transform: translateY(-4px);
+        }
 
-        @media(max-width: 768px) {
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity .8s ease, transform .8s ease;
+        }
 
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes heroEnter {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes heroCircle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @media (max-width: 768px) {
             .about-hero {
-                min-height: 500px;
-                padding: 70px 6%;
+                min-height: 470px;
+                padding: 65px 7%;
+                background-position: center;
             }
 
             .about-section,
             .about-purpose,
             .about-offer,
             .about-why {
-                padding: 65px 6%;
+                padding: 60px 7%;
             }
 
             .purpose-container {
                 grid-template-columns: 1fr;
-                gap: 30px;
+                gap: 20px;
             }
 
             .purpose-item {
-                padding: 10px 0;
-            }
-
-            .purpose-item:first-child {
-                border-right: none;
-                border-bottom: 1px solid #d8c6e5;
-                padding-bottom: 30px;
+                padding: 25px;
             }
 
             .offer-list {
@@ -328,29 +412,49 @@
 
             .why-content ul {
                 grid-template-columns: 1fr;
+                gap: 15px;
             }
 
             .about-cta {
-                padding: 70px 6%;
+                padding: 65px 7%;
             }
         }
 
-    </style>
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
 
+            .reveal {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <div class="about-page">
+<div class="about-page">
 
-        <!-- NAVIGATION BAR -->
-
-        <nav class="navbar">
-
-            <div class="logo">
+    <nav class="navbar">
+        <div class="logo">
+            <a href="index.html">
                 <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
-            </div>
+            </a>
+        </div>
 
+        <button class="menu-toggle" id="menuToggle" type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="navMenu">
+            &#9776;
+        </button>
+
+        <div class="nav-menu" id="navMenu">
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="features.html">Features</a></li>
@@ -361,285 +465,243 @@
                 <a href="login.html" class="login-btn">Login</a>
                 <a href="register.html" class="register-btn">Get Started</a>
             </div>
-
-        </nav>
-
-
-        <!-- HERO SECTION -->
-
-        <section class="about-hero">
-
-            <div class="about-hero-content">
-
-                <p class="section-label">ABOUT GROWSPHERE</p>
-
-                <h1>
-                    Helping Small Businesses
-                    <span>Grow Beyond Limits</span>
-                </h1>
-
-                <p>
-                    Every small business has the potential to achieve
-                    something bigger. GrowSphere brings essential
-                    business management tools and learning resources
-                    together to make that journey easier.
-                </p>
-
-                <a href="features.html" class="register-btn">
-                    Explore Our Features
-                </a>
-
-            </div>
-
-        </section>
-
-
-        <!-- WHO WE ARE -->
-
-        <section class="about-section">
-
-            <div class="about-intro">
-
-                <p class="about-section-label">WHO WE ARE</p>
-
-                <h2>A Smarter Way to Manage Your Business</h2>
-
-                <p>
-                    GrowSphere is a Small Business Growth Hub designed
-                    to support small business owners and individual
-                    entrepreneurs in managing and growing their businesses.
-                </p>
-
-                <p>
-                    Our platform brings important business activities
-                    such as product management, order tracking, customer
-                    enquiries and sales analytics together in one
-                    convenient digital space.
-                </p>
-
-                <p>
-                    We aim to simplify everyday business activities
-                    so entrepreneurs can focus more on their goals,
-                    customers and future opportunities.
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <!-- MISSION AND VISION -->
-
-        <section class="about-purpose">
-
-            <div class="purpose-heading">
-
-                <p class="about-section-label">OUR PURPOSE</p>
-
-                <h2>Driven by a Purpose to Help Businesses Grow</h2>
-
-                <p>
-                    We believe that organized management and access to
-                    useful resources can make a difference in the growth
-                    journey of every small business.
-                </p>
-
-            </div>
-
-            <div class="purpose-container">
-
-                <div class="purpose-item">
-
-                    <h3>Our Mission</h3>
-
-                    <p>
-                        To make business management easier and more
-                        accessible for small business owners by
-                        providing useful digital tools, organized
-                        business information and learning resources.
-                    </p>
-
-                </div>
-
-                <div class="purpose-item">
-
-                    <h3>Our Vision</h3>
-
-                    <p>
-                        To create a supportive digital environment
-                        where small businesses can improve their
-                        operations, connect with customers and
-                        discover opportunities for sustainable growth.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- WHAT WE OFFER -->
-
-        <section class="about-offer">
-
-            <div class="offer-heading">
-
-                <p class="about-section-label">WHAT WE OFFER</p>
-
-                <h2>Everything Your Business Needs in One Place</h2>
-
-                <p>
-                    GrowSphere combines essential business tools
-                    to help entrepreneurs organize their daily
-                    operations and work towards growth.
-                </p>
-
-            </div>
-
-            <div class="offer-list">
-
-                <div class="offer-item">
-                    <h3>01. Business Dashboard</h3>
-                    <p>
-                        View important business information and activities
-                        from one organized dashboard.
-                    </p>
-                </div>
-
-                <div class="offer-item">
-                    <h3>02. Product Management</h3>
-                    <p>
-                        Add, update and organize products with their
-                        details, prices and availability.
-                    </p>
-                </div>
-
-                <div class="offer-item">
-                    <h3>03. Order Management</h3>
-                    <p>
-                        Organize customer orders and keep track of
-                        their progress and status.
-                    </p>
-                </div>
-
-                <div class="offer-item">
-                    <h3>04. Customer Management</h3>
-                    <p>
-                        Manage customer enquiries and maintain
-                        better communication.
-                    </p>
-                </div>
-
-                <div class="offer-item">
-                    <h3>05. Sales Analytics</h3>
-                    <p>
-                        Understand sales information and monitor
-                        business performance.
-                    </p>
-                </div>
-
-                <div class="offer-item">
-                    <h3>06. Learning Resources</h3>
-                    <p>
-                        Explore useful learning materials to develop
-                        business knowledge.
-                    </p>
-                </div>
-
-                <div class="offer-item">
-                    <h3>07. Business Profile</h3>
-                    <p>
-                        Maintain and update business information
-                        in one convenient place.
-                    </p>
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- WHY CHOOSE GROWSPHERE -->
-
-        <section class="about-why">
-
-            <div class="why-content">
-
-                <p class="about-section-label">WHY GROWSPHERE?</p>
-
-                <h2>Your Business. Your Growth. Your Sphere.</h2>
-
-                <p>
-                    Managing a small business involves many activities.
-                    GrowSphere brings essential tools together in one
-                    organized platform to make everyday management simpler.
-                </p>
-
-                <ul>
-                    <li>Organized business information</li>
-                    <li>Convenient product and order management</li>
-                    <li>Better organization of customer enquiries</li>
-                    <li>Access to sales insights and learning resources</li>
-                    <li>One platform for essential business activities</li>
-                </ul>
-
-            </div>
-
-        </section>
-
-
-        <!-- CALL TO ACTION -->
-
-        <section class="about-cta">
-
-            <p class="section-label">YOUR GROWTH JOURNEY STARTS HERE</p>
-
-            <h2>Ready to Take Your Business Further?</h2>
+        </div>
+    </nav>
+
+    <section class="about-hero">
+        <div class="about-hero-content">
+            <p class="section-label">ABOUT GROWSPHERE</p>
+
+            <h1>
+                Helping Small Businesses
+                <span>Grow Beyond Limits</span>
+            </h1>
 
             <p>
-                Bring your business activities together
-                and take the next step with GrowSphere.
+                Every small business has the potential to achieve something
+                bigger. GrowSphere brings essential business management tools
+                and learning resources together to make everyday business
+                activities easier to organize and manage.
             </p>
 
-            <a href="register.html" class="register-btn">
-                Get Started Today
+            <a href="features.html" class="register-btn">
+                Explore Our Features →
             </a>
+        </div>
+    </section>
 
-        </section>
+    <section class="about-section reveal">
+        <div class="about-intro">
+            <p class="about-section-label">WHO WE ARE</p>
 
+            <h2>A Smarter Way to Manage Your Business</h2>
 
-        <!-- FOOTER -->
+            <p>
+                GrowSphere is a Small Business Growth Hub designed to support
+                small business owners and individual entrepreneurs in
+                managing and growing their businesses.
+            </p>
 
-        <footer>
+            <p>
+                Our platform brings important business activities such as
+                product management, order tracking, customer enquiries and
+                sales analytics together in one convenient digital space.
+            </p>
 
-            <div class="footer-content">
+            <p>
+                We aim to simplify everyday business activities so
+                entrepreneurs can focus more on their goals, customers
+                and future opportunities.
+            </p>
+        </div>
+    </section>
 
-                <div class="footer-brand">
+    <section class="about-purpose">
+        <div class="purpose-heading reveal">
+            <p class="about-section-label">OUR PURPOSE</p>
+            <h2>Driven by a Purpose to Help Businesses Grow</h2>
+            <p>
+                We believe that organized management and access to useful
+                resources can make a difference in the growth journey of
+                every small business.
+            </p>
+        </div>
 
-                    <h3>GrowSphere</h3>
-
-                    <p>Your Business. Your Growth. Your Sphere.</p>
-
-                </div>
-
-                <div class="footer-links">
-
-                    <a href="index.html">Home</a>
-                    <a href="features.html">Features</a>
-                    <a href="about.html">About</a>
-
-                </div>
-
-                <p class="copyright">
-                    © 2026 GrowSphere. All rights reserved.
+        <div class="purpose-container">
+            <div class="purpose-item reveal">
+                <div class="purpose-icon">✦</div>
+                <h3>Our Mission</h3>
+                <p>
+                    To make business management easier and more accessible
+                    for small business owners by providing useful digital
+                    tools, organized business information and learning
+                    resources.
                 </p>
-
             </div>
 
-        </footer>
+            <div class="purpose-item reveal">
+                <div class="purpose-icon">◎</div>
+                <h3>Our Vision</h3>
+                <p>
+                    To create a supportive digital environment where small
+                    businesses can improve their operations, connect with
+                    customers and discover opportunities for sustainable
+                    growth.
+                </p>
+            </div>
+        </div>
+    </section>
 
-    </div>
+    <section class="about-offer">
+        <div class="offer-heading reveal">
+            <p class="about-section-label">WHAT WE OFFER</p>
+            <h2>Everything Your Business Needs in One Place</h2>
+            <p>
+                GrowSphere combines essential business tools to help
+                entrepreneurs organize their daily operations and work
+                towards growth.
+            </p>
+        </div>
+
+        <div class="offer-list">
+            <div class="offer-item reveal">
+                <h3>01. Business Dashboard</h3>
+                <p>
+                    View important business information and activities
+                    from one organized dashboard.
+                </p>
+            </div>
+
+            <div class="offer-item reveal">
+                <h3>02. Product Management</h3>
+                <p>
+                    Add, update and organize products with their details,
+                    prices and availability.
+                </p>
+            </div>
+
+            <div class="offer-item reveal">
+                <h3>03. Order Management</h3>
+                <p>
+                    Organize customer orders and keep track of their
+                    progress and status.
+                </p>
+            </div>
+
+            <div class="offer-item reveal">
+                <h3>04. Customer Enquiries</h3>
+                <p>
+                    Manage customer enquiries and maintain better
+                    communication with customers.
+                </p>
+            </div>
+
+            <div class="offer-item reveal">
+                <h3>05. Sales Analytics</h3>
+                <p>
+                    Understand sales information and monitor business
+                    performance through available insights.
+                </p>
+            </div>
+
+            <div class="offer-item reveal">
+                <h3>06. Learning Resources</h3>
+                <p>
+                    Explore useful learning materials to develop business
+                    knowledge and skills.
+                </p>
+            </div>
+
+            <div class="offer-item reveal">
+                <h3>07. Business Profile</h3>
+                <p>
+                    Maintain and update business information in one
+                    convenient place.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-why">
+        <div class="why-content reveal">
+            <p class="about-section-label">WHY GROWSPHERE?</p>
+
+            <h2>Your Business. Your Growth. Your Sphere.</h2>
+
+            <p>
+                Managing a small business involves many activities.
+                GrowSphere brings essential tools together in one organized
+                platform to make everyday management simpler and help
+                entrepreneurs stay focused on their goals.
+            </p>
+
+            <ul>
+                <li>Organized business information</li>
+                <li>Convenient product and order management</li>
+                <li>Better organization of customer enquiries</li>
+                <li>Access to sales insights and learning resources</li>
+                <li>One platform for essential business activities</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="about-cta reveal">
+        <p class="section-label">YOUR GROWTH JOURNEY STARTS HERE</p>
+        <h2>Ready to Take Your Business Further?</h2>
+        <p>
+            Bring your business activities together and take the next
+            step with GrowSphere.
+        </p>
+        <a href="register.html" class="register-btn">
+            Get Started Today →
+        </a>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3>GrowSphere</h3>
+                <p>Your Business. Your Growth. Your Sphere.</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="features.html">Features</a>
+                <a href="about.html">About</a>
+            </div>
+        </div>
+
+        <div class="copyright">
+            © 2026 GrowSphere. All rights reserved.
+        </div>
+    </footer>
+
+</div>
+
+<script src="js/navbar.js"></script>
+
+<script>
+    const revealItems = document.querySelectorAll('.reveal');
+
+    if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        revealItems.forEach(function(item) {
+            revealObserver.observe(item);
+        });
+    } else {
+        revealItems.forEach(function(item) {
+            item.classList.add('visible');
+        });
+    }
+</script>
 
 </body>
 </html>

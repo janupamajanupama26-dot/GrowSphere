@@ -22,14 +22,16 @@
 
         .navbar {
             background: white;
-            padding: 20px 7%;
+            padding: 16px 7%;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 15px;
         }
 
         .navbar img {
-            width: 150px;
+            width: 120px;
+            max-width: 45%;
         }
 
         .navbar a {
@@ -38,6 +40,7 @@
             background: #7626a8;
             padding: 12px 25px;
             border-radius: 25px;
+            white-space: nowrap;
         }
 
         .container {
@@ -55,7 +58,8 @@
             margin-bottom: 30px;
         }
 
-        .form-section, .products-section {
+        .form-section,
+        .products-section {
             background: white;
             padding: 30px;
             border-radius: 15px;
@@ -73,7 +77,9 @@
             margin: 15px 0 8px;
         }
 
-        input, textarea, select {
+        input,
+        textarea,
+        select {
             width: 100%;
             padding: 13px;
             border: 1px solid #ddd;
@@ -115,9 +121,11 @@
             width: 100%;
             border-collapse: collapse;
             margin-top: 20px;
+            min-width: 650px;
         }
 
-        th, td {
+        th,
+        td {
             padding: 14px;
             border-bottom: 1px solid #eee;
             text-align: left;
@@ -137,11 +145,22 @@
         }
 
         @media(max-width: 600px) {
-            .container {
-                padding: 15px;
+            .navbar {
+                padding: 14px 5%;
             }
 
-            .form-section, .products-section {
+            .navbar a {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+
+            .container {
+                padding: 15px;
+                margin: 25px auto;
+            }
+
+            .form-section,
+            .products-section {
                 padding: 18px;
             }
         }
@@ -206,7 +225,6 @@
             <div class="table-wrapper">
 
                 <table>
-
                     <thead>
                         <tr>
                             <th>Product Name</th>
@@ -222,7 +240,6 @@
                             <td colspan="5">Loading products...</td>
                         </tr>
                     </tbody>
-
                 </table>
 
             </div>
@@ -232,17 +249,16 @@
     </main>
 
     <script>
-
         const productForm = document.getElementById('productForm');
         const productList = document.getElementById('productList');
         const message = document.getElementById('message');
 
         // Check login and load products
         async function loadProducts() {
-
             try {
-
-                const response = await fetch('/api/auth/me');
+                const response = await fetch('/api/auth/me', {
+                    credentials: 'same-origin'
+                });
 
                 if (!response.ok) {
                     window.location.href = 'login.html';
@@ -251,12 +267,15 @@
 
                 const user = await response.json();
 
-                if (user.role !== 'business_owner') {
+                // Allow both business_owner and both accounts
+                if (user.role !== 'business_owner' && user.role !== 'both') {
                     window.location.href = 'login.html';
                     return;
                 }
 
-                const productResponse = await fetch('/api/products/');
+                const productResponse = await fetch('/api/products/', {
+                    credentials: 'same-origin'
+                });
 
                 const products = await productResponse.json();
 
@@ -271,37 +290,28 @@
 
                 displayProducts(products);
 
-            }
-            catch (error) {
-
+            } catch (error) {
                 productList.innerHTML = '';
                 const row = productList.insertRow();
                 const cell = row.insertCell();
                 cell.colSpan = 5;
                 cell.textContent = 'Unable to connect to the server.';
-
             }
-
         }
 
-        // Display products in table
+        // Display products
         function displayProducts(products) {
-
             productList.innerHTML = '';
 
-            if (products.length === 0) {
-
+            if (!Array.isArray(products) || products.length === 0) {
                 const row = productList.insertRow();
                 const cell = row.insertCell();
-
                 cell.colSpan = 5;
                 cell.textContent = 'No products added yet.';
-
                 return;
             }
 
             products.forEach(function(product) {
-
                 const row = productList.insertRow();
 
                 const nameCell = row.insertCell();
@@ -321,45 +331,33 @@
                 const editButton = document.createElement('button');
                 editButton.textContent = 'Edit';
                 editButton.type = 'button';
-
                 editButton.addEventListener('click', function() {
                     editProduct(product);
                 });
-
                 actionCell.appendChild(editButton);
 
                 const deleteButton = document.createElement('button');
                 deleteButton.textContent = 'Delete';
                 deleteButton.type = 'button';
                 deleteButton.className = 'delete-btn';
-
                 deleteButton.addEventListener('click', function() {
                     deleteProduct(product.product_id);
                 });
-
                 actionCell.appendChild(deleteButton);
-
             });
-
         }
 
         // Add or update product
         productForm.addEventListener('submit', async function(event) {
-
             event.preventDefault();
 
             const productId = document.getElementById('productId').value;
 
             const product = {
-
                 name: document.getElementById('productName').value.trim(),
-
                 description: document.getElementById('productDescription').value.trim(),
-
                 price: document.getElementById('productPrice').value,
-
                 availability: document.getElementById('availability').value
-
             };
 
             if (!product.name || Number(product.price) <= 0) {
@@ -368,7 +366,6 @@
             }
 
             try {
-
                 let url = '/api/products/';
                 let method = 'POST';
 
@@ -378,56 +375,38 @@
                 }
 
                 const response = await fetch(url, {
-
                     method: method,
-
+                    credentials: 'same-origin',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-
                     body: JSON.stringify(product)
-
                 });
 
                 const result = await response.json();
-
-                message.textContent = result.message;
+                message.textContent = result.message || 'Request completed.';
 
                 if (response.ok) {
-
                     productForm.reset();
                     resetForm();
-
                     await loadProducts();
-
                 }
 
-            }
-            catch (error) {
-
+            } catch (error) {
                 message.textContent = 'Unable to save product.';
-
             }
-
         });
 
         // Edit product
         function editProduct(product) {
-
             document.getElementById('productId').value = product.product_id;
-
             document.getElementById('productName').value = product.name;
-
             document.getElementById('productDescription').value = product.description || '';
-
             document.getElementById('productPrice').value = product.price;
-
             document.getElementById('availability').value = product.availability;
 
             document.getElementById('formHeading').textContent = 'Edit Product';
-
             document.getElementById('saveButton').textContent = 'Update Product';
-
             document.getElementById('cancelButton').hidden = false;
 
             message.textContent = '';
@@ -436,63 +415,49 @@
                 top: 0,
                 behavior: 'smooth'
             });
+        }
 
+        // Reset form
+        function resetForm() {
+            document.getElementById('productId').value = '';
+            document.getElementById('formHeading').textContent = 'Add New Product';
+            document.getElementById('saveButton').textContent = 'Add Product';
+            document.getElementById('cancelButton').hidden = true;
         }
 
         // Cancel editing
-        function resetForm() {
-
-            document.getElementById('productId').value = '';
-
-            document.getElementById('formHeading').textContent = 'Add New Product';
-
-            document.getElementById('saveButton').textContent = 'Add Product';
-
-            document.getElementById('cancelButton').hidden = true;
-
-        }
-
         document.getElementById('cancelButton').addEventListener('click', function() {
-
             productForm.reset();
             resetForm();
             message.textContent = '';
-
         });
 
         // Delete product
         async function deleteProduct(productId) {
-
             if (!confirm('Are you sure you want to delete this product?')) {
                 return;
             }
 
             try {
-
                 const response = await fetch('/api/products/' + productId, {
-                    method: 'DELETE'
+                    method: 'DELETE',
+                    credentials: 'same-origin'
                 });
 
                 const result = await response.json();
-
-                message.textContent = result.message;
+                message.textContent = result.message || 'Request completed.';
 
                 if (response.ok) {
                     await loadProducts();
                 }
 
-            }
-            catch (error) {
-
+            } catch (error) {
                 message.textContent = 'Unable to delete product.';
-
             }
-
         }
 
         // Load products when page opens
         loadProducts();
-
     </script>
 
 </body>

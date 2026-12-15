@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowSphere | Customer Profile</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5eaff;
+            color: #382052;
+        }
+
+        header {
+            background: white;
+            padding: 15px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+            z-index: 10;
+        }
+
+        header h2 { color: #7626a8; }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-menu a {
+            color: #7626a8;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .menu-toggle {
+            display: none;
+            border: none;
+            background: #7626a8;
+            color: white;
+            padding: 8px 13px;
+            font-size: 23px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 750px;
+            margin: 45px auto;
+            min-height: 70vh;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 32px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(56,32,82,.08);
+        }
+
+        .profile-card h1 {
+            color: #7626a8;
+            margin-bottom: 10px;
+        }
+
+        .profile-card > p {
+            color: #71677b;
+            margin-bottom: 28px;
+        }
+
+        .profile-row {
+            padding: 17px 0;
+            border-bottom: 1px solid #eee3f5;
+        }
+
+        .profile-row:last-child { border-bottom: none; }
+
+        .profile-row label {
+            display: block;
+            color: #8b7898;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .profile-row span {
+            color: #382052;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .message {
+            color: #7626a8;
+            margin-bottom: 18px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #7626a8;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        footer {
+            background: white;
+            padding: 20px;
+            text-align: center;
+            color: #71677b;
+        }
+
+        @media(max-width: 650px) {
+            header { padding: 15px 5%; }
+            .menu-toggle { display: block; }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                padding: 20px 6%;
+                background: white;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 18px;
+                box-shadow: 0 8px 12px rgba(56,32,82,.1);
+            }
+
+            .nav-menu.active { display: flex; }
+            .container { width: 94%; margin: 28px auto; }
+            .profile-card { padding: 23px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>GrowSphere</h2>
+
+    <button class="menu-toggle" id="menuToggle"
+            aria-label="Open navigation" aria-expanded="false">☰</button>
+
+    <nav class="nav-menu" id="navMenu">
+        <a href="customer-dashboard.html" id="dashboardLink">Dashboard</a>
+        <a href="businesses.html">Businesses</a>
+        <a href="customer-products.html">Products</a>
+        <a href="orders.html">My Orders</a>
+    </nav>
+</header>
+
+<main class="container">
+    <a href="customer-dashboard.html" id="backLink" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <section class="profile-card">
+        <h1>My Profile</h1>
+        <p>Your GrowSphere account information.</p>
+
+        <p class="message" id="message">Loading your profile...</p>
+
+        <div class="profile-row">
+            <label>Full Name</label>
+            <span id="profileName">—</span>
+        </div>
+
+        <div class="profile-row">
+            <label>Email Address</label>
+            <span id="profileEmail">—</span>
+        </div>
+
+        <div class="profile-row">
+            <label>Account Role</label>
+            <span id="profileRole">—</span>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>© 2026 GrowSphere. All rights reserved.</p>
+</footer>
+
+<script>
+    async function loadProfile() {
+        const message = document.getElementById('message');
+
+        try {
+            const response = await fetch('/api/auth/me');
+
+            if (!response.ok) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = await response.json();
+
+            if (!['customer', 'both'].includes(user.role)) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            if (user.role === 'both') {
+                document.getElementById('dashboardLink').href =
+                    'both-dashboard.html';
+                document.getElementById('backLink').href =
+                    'both-dashboard.html';
+            }
+
+            document.getElementById('profileName').textContent =
+                user.name || 'Not available';
+
+            document.getElementById('profileEmail').textContent =
+                user.email || 'Not available';
+
+            document.getElementById('profileRole').textContent =
+                user.role === 'both' ? 'Business Owner & Customer' : 'Customer';
+
+            message.textContent = 'Your account information is loaded.';
+        } catch (error) {
+            message.textContent = 'Unable to load profile information.';
+        }
+    }
+
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+
+    menuToggle.addEventListener('click', function() {
+        navMenu.classList.toggle('active');
+        menuToggle.setAttribute(
+            'aria-expanded',
+            navMenu.classList.contains('active')
+        );
+    });
+
+    navMenu.querySelectorAll('a').forEach(function(link) {
+        link.addEventListener('click', function() {
+            navMenu.classList.remove('active');
+            menuToggle.setAttribute('aria-expanded', 'false');
+        });
+    });
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            navMenu.classList.remove('active');
+            menuToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    loadProfile();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,866 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowSphere | Sales Analytics</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            background: #f5eaff;
+            color: #382052;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            min-height: 90px;
+            padding: 10px 4%;
+        }
+
+        .navbar .logo img {
+            width: 280px;
+            max-width: 38vw;
+            max-height: 75px;
+            transform: none;
+        }
+
+        .nav-menu {
+            gap: 18px;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 18px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #382052;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: #c13bc2;
+        }
+
+        .logout-btn {
+            border: 0;
+            background: #7626a8;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .page {
+            width: 92%;
+            max-width: 1250px;
+            margin: 32px auto 55px;
+        }
+
+        .page-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            color: #c13bc2;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            font-size: 12px;
+        }
+
+        h1 {
+            margin: 7px 0;
+            font-size: clamp(26px, 4vw, 36px);
+            color: #382052;
+        }
+
+        .subtext {
+            color: #71677b;
+            margin: 0;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filters select,
+        .filters button {
+            border: 1px solid #d9c4e8;
+            border-radius: 8px;
+            padding: 11px 14px;
+            background: white;
+            color: #382052;
+            font-weight: 600;
+        }
+
+        .filters button {
+            background: #7626a8;
+            color: white;
+            border: 0;
+            cursor: pointer;
+        }
+
+        .filters button:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .metric,
+        .panel {
+            background: white;
+            border: 1px solid #eee3f5;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(70,30,100,.06);
+        }
+
+        .metric {
+            padding: 20px;
+        }
+
+        .metric-label {
+            color: #71677b;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .metric-value {
+            color: #7626a8;
+            font-size: clamp(22px, 3vw, 29px);
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .metric-note {
+            color: #8b8194;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+            gap: 18px;
+            margin-bottom: 18px;
+            align-items: stretch;
+        }
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .panel {
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .panel h2 {
+            margin: 0 0 5px;
+            color: #382052;
+            font-size: 19px;
+        }
+
+        .panel-desc {
+            margin: 0 0 18px;
+            color: #8b8194;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Chart layout and empty-state fix */
+        .chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 290px;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .chart-wrap.small {
+            height: 260px;
+        }
+
+        .chart-wrap canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .empty-chart {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            min-height: 0;
+            width: 100%;
+            text-align: center;
+            color: #8b8194;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .product-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .product-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .product-name {
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .product-meta {
+            color: #8b8194;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .product-value {
+            color: #7626a8;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .bar-track {
+            height: 7px;
+            border-radius: 20px;
+            background: #f0e7f6;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #7626a8, #c13bc2);
+            border-radius: 20px;
+        }
+
+        .message {
+            background: white;
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            color: #7626a8;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .footnote {
+            color: #8b8194;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 18px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 22px;
+            color: #71677b;
+        }
+
+        @media (max-width: 900px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .charts-grid,
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                min-height: auto;
+            }
+
+            .navbar .logo img {
+                transform: none;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .page {
+                width: 94%;
+                margin-top: 22px;
+            }
+
+            .summary-grid {
+                gap: 10px;
+            }
+
+            .metric {
+                padding: 15px;
+            }
+
+            .metric-label {
+                font-size: 12px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .chart-wrap {
+                height: 245px;
+            }
+
+            .chart-wrap.small {
+                height: 230px;
+            }
+
+            .filters {
+                width: 100%;
+            }
+
+            .filters select {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <a href="business-dashboard.html">
+                <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+            </a>
+        </div>
+
+        <button class="menu-toggle" id="menuToggle"
+            aria-label="Open navigation menu" aria-expanded="false">&#9776;</button>
+
+        <div class="nav-menu" id="navMenu">
+            <ul class="nav-links">
+                <li><a href="business-dashboard.html">Dashboard</a></li>
+                <li><a href="business-profile.html">Profile</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li><a href="orders.html">Orders</a></li>
+                <li><a href="enquiries.html">Enquiries</a></li>
+                <li><a href="analytics.html">Analytics</a></li>
+                <li><a href="resources.html">Resources</a></li>
+            </ul>
+
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <main class="page">
+
+        <div class="page-head">
+            <div>
+                <div class="eyebrow">BUSINESS PERFORMANCE</div>
+                <h1>Sales Analytics</h1>
+                <p class="subtext">
+                    Understand your sales, order activity and best-performing products.
+                </p>
+            </div>
+
+            <div class="filters">
+                <select id="periodFilter" aria-label="Choose analytics date range">
+                    <option value="7d">Last 7 days</option>
+                    <option value="30d" selected>Last 30 days</option>
+                    <option value="12m">Last 12 months</option>
+                    <option value="all">All time</option>
+                </select>
+
+                <button id="refreshBtn" type="button">Refresh</button>
+            </div>
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <section class="summary-grid">
+            <article class="metric">
+                <div class="metric-label">Completed Sales</div>
+                <div class="metric-value" id="totalSales">₹0.00</div>
+                <div class="metric-note">Revenue from completed orders</div>
+            </article>
+
+            <article class="metric">
+                <div class="metric-label">Completed Orders</div>
+                <div class="metric-value" id="completedOrders">0</div>
+                <div class="metric-note">Successfully completed</div>
+            </article>
+
+            <article class="metric">
+                <div class="metric-label">All Orders</div>
+                <div class="metric-value" id="totalOrders">0</div>
+                <div class="metric-note">Including pending and cancelled</div>
+            </article>
+
+            <article class="metric">
+                <div class="metric-label">Average Order Value</div>
+                <div class="metric-value" id="averageOrderValue">₹0.00</div>
+                <div class="metric-note">Average of completed orders</div>
+            </article>
+        </section>
+
+        <section class="charts-grid">
+
+            <article class="panel">
+                <h2>Sales Trend</h2>
+                <p class="panel-desc">
+                    Completed sales over the selected period
+                </p>
+
+                <div class="chart-wrap">
+                    <canvas id="salesChart"></canvas>
+
+                    <div class="empty-chart" id="salesEmpty" hidden>
+                        No completed sales in this period yet.
+                    </div>
+                </div>
+            </article>
+
+            <article class="panel">
+                <h2>Order Status</h2>
+                <p class="panel-desc">
+                    How your orders are progressing
+                </p>
+
+                <div class="chart-wrap small">
+                    <canvas id="statusChart"></canvas>
+
+                    <div class="empty-chart" id="statusEmpty" hidden>
+                        No orders in this period yet.
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+        <section class="bottom-grid">
+
+            <article class="panel">
+                <h2>Top-Selling Products</h2>
+                <p class="panel-desc">
+                    Ranked by units sold in completed orders
+                </p>
+
+                <div class="product-list" id="topProducts">
+                    <div class="empty-chart">
+                        Loading products...
+                    </div>
+                </div>
+            </article>
+
+            <article class="panel">
+                <h2>Sales Insights</h2>
+                <p class="panel-desc">
+                    A quick view of your recorded activity
+                </p>
+
+                <div class="product-list" id="insights"></div>
+
+                <p class="footnote">
+                    Sales totals and product rankings include completed orders only.
+                    Pending, processing and cancelled orders are shown in the
+                    order-status chart but are not counted as sales.
+                </p>
+            </article>
+
+        </section>
+
+    </main>
+
+    <footer>
+        © 2026 GrowSphere. Your Business. Your Growth. Your Sphere.
+    </footer>
+
+    <script src="js/navbar.js"></script>
+
+    <script>
+        let salesChart = null;
+        let statusChart = null;
+
+        const money = value =>
+            new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 2
+            }).format(Number(value || 0));
+
+        async function checkAccess() {
+            try {
+                const response = await fetch('/api/auth/me');
+
+                if (!response.ok) {
+                    window.location.href = 'login.html';
+                    return false;
+                }
+
+                const user = await response.json();
+
+                if (
+                    user.role !== 'business_owner' &&
+                    user.role !== 'both'
+                ) {
+                    window.location.href = 'login.html';
+                    return false;
+                }
+
+                return true;
+
+            } catch (error) {
+                window.location.href = 'login.html';
+                return false;
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/auth/logout', {
+                method: 'POST'
+            });
+
+            window.location.href = 'login.html';
+        }
+
+        function showMessage(text) {
+            const message = document.getElementById('message');
+
+            message.textContent = text;
+            message.style.display = 'block';
+        }
+
+        function renderSalesChart(rows) {
+            const canvas = document.getElementById('salesChart');
+            const empty = document.getElementById('salesEmpty');
+
+            const hasData = rows.length > 0 &&
+                rows.some(row => Number(row.sales) > 0);
+
+            if (salesChart) {
+                salesChart.destroy();
+                salesChart = null;
+            }
+
+            canvas.hidden = !hasData;
+            empty.hidden = hasData;
+
+            if (!hasData || typeof Chart === 'undefined') {
+                return;
+            }
+
+            salesChart = new Chart(canvas, {
+                type: 'line',
+
+                data: {
+                    labels: rows.map(row => row.label),
+
+                    datasets: [{
+                        label: 'Sales',
+                        data: rows.map(row => Number(row.sales)),
+                        borderColor: '#7626a8',
+                        backgroundColor: 'rgba(193,59,194,.13)',
+                        fill: true,
+                        tension: .35,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#c13bc2'
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: context => money(context.raw)
+                            }
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                callback: value => '₹' + value
+                            }
+                        },
+
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderStatusChart(rows) {
+            const canvas = document.getElementById('statusChart');
+            const empty = document.getElementById('statusEmpty');
+
+            const validRows = rows.filter(
+                row => Number(row.count) > 0
+            );
+
+            const hasData = validRows.length > 0;
+
+            if (statusChart) {
+                statusChart.destroy();
+                statusChart = null;
+            }
+
+            canvas.hidden = !hasData;
+            empty.hidden = hasData;
+
+            if (!hasData || typeof Chart === 'undefined') {
+                return;
+            }
+
+            const palette = [
+                '#7626a8',
+                '#c13bc2',
+                '#f08a45',
+                '#9b86b3',
+                '#d9c4e8'
+            ];
+
+            statusChart = new Chart(canvas, {
+                type: 'doughnut',
+
+                data: {
+                    labels: validRows.map(row => row.status),
+
+                    datasets: [{
+                        data: validRows.map(row => Number(row.count)),
+
+                        backgroundColor: validRows.map(
+                            (row, index) =>
+                                palette[index % palette.length]
+                        ),
+
+                        borderWidth: 3,
+                        borderColor: '#ffffff'
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+
+                            labels: {
+                                usePointStyle: true,
+                                padding: 16
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderProducts(products) {
+            const container = document.getElementById('topProducts');
+
+            if (!products.length) {
+                container.innerHTML =
+                    '<div class="empty-chart" style="position:static; min-height:150px;">No completed product sales in this period.</div>';
+
+                return;
+            }
+
+            const maxUnits = Math.max(
+                ...products.map(
+                    product => Number(product.unitsSold)
+                )
+            );
+
+            container.innerHTML = products.map(product => {
+                const width = maxUnits
+                    ? (Number(product.unitsSold) / maxUnits) * 100
+                    : 0;
+
+                return `
+                    <div>
+                        <div class="product-row">
+                            <div>
+                                <div class="product-name">
+                                    ${escapeHtml(product.name)}
+                                </div>
+
+                                <div class="product-meta">
+                                    ${Number(product.unitsSold)} units sold
+                                </div>
+                            </div>
+
+                            <div class="product-value">
+                                ${money(product.sales)}
+                            </div>
+                        </div>
+
+                        <div class="bar-track">
+                            <div class="bar-fill"
+                                style="width:${width}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderInsights(data) {
+            const pending = data.statuses
+                .filter(row => row.status.toLowerCase() === 'pending')
+                .reduce((sum, row) => sum + Number(row.count), 0);
+
+            const processing = data.statuses
+                .filter(row => row.status.toLowerCase() === 'processing')
+                .reduce((sum, row) => sum + Number(row.count), 0);
+
+            const cancelled = data.statuses
+                .filter(row => row.status.toLowerCase() === 'cancelled')
+                .reduce((sum, row) => sum + Number(row.count), 0);
+
+            const insights = [
+                ['Pending orders', pending],
+                ['Orders processing', processing],
+                ['Cancelled orders', cancelled],
+                ['Products with completed sales', data.topProducts.length]
+            ];
+
+            document.getElementById('insights').innerHTML =
+                insights.map(item => `
+                    <div class="product-row">
+                        <div class="product-name">${item[0]}</div>
+                        <div class="product-value">${item[1]}</div>
+                    </div>
+                `).join('');
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[character]);
+        }
+
+        async function loadAnalytics() {
+            const button = document.getElementById('refreshBtn');
+
+            button.disabled = true;
+            button.textContent = 'Loading...';
+
+            document.getElementById('message').style.display = 'none';
+
+            try {
+                const period =
+                    document.getElementById('periodFilter').value;
+
+                const response = await fetch(
+                    '/api/orders/analytics/data?period=' +
+                    encodeURIComponent(period)
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || 'Unable to load analytics'
+                    );
+                }
+
+                document.getElementById('totalSales').textContent =
+                    money(data.summary.totalSales);
+
+                document.getElementById('completedOrders').textContent =
+                    data.summary.completedOrders;
+
+                document.getElementById('totalOrders').textContent =
+                    data.summary.totalOrders;
+
+                document.getElementById('averageOrderValue').textContent =
+                    money(data.summary.averageOrderValue);
+
+                renderSalesChart(data.salesTrend || []);
+                renderStatusChart(data.statuses || []);
+                renderProducts(data.topProducts || []);
+                renderInsights(data);
+
+            } catch (error) {
+                showMessage(
+                    error.message +
+                    '. Please check your connection and try again.'
+                );
+
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Refresh';
+            }
+        }
+
+        document.getElementById('refreshBtn')
+            .addEventListener('click', loadAnalytics);
+
+        document.getElementById('periodFilter')
+            .addEventListener('change', loadAnalytics);
+
+        checkAccess().then(allowed => {
+            if (allowed) {
+                loadAnalytics();
+            }
+        });
+    </script>
+
+</body>
+</html>

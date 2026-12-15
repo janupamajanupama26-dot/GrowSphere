@@ -547,12 +547,15 @@ async function loadBusinessEnquiries() {
             return;
         }
 
-        enquiries.forEach(function(enquiry) {
+        // Assign display numbers separately for this business.
+        // The real enquiry_id remains unchanged for database operations.
+        enquiries.forEach(function(enquiry, index) {
             const card = document.createElement('div');
             card.className = 'enquiry-card';
 
             const heading = document.createElement('h3');
-            heading.textContent = 'Enquiry #' + enquiry.enquiry_id;
+            const displayNumber = enquiries.length - index;
+            heading.textContent = 'Enquiry #' + displayNumber;
 
             const customer = document.createElement('p');
             customer.textContent = 'Customer: ' + enquiry.customer_name;

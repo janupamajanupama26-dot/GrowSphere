@@ -59,8 +59,7 @@ router.get('/', checkBusinessOwner, async function(req, res) {
 
         res.json(products);
 
-    }
-    catch (err) {
+    } catch (err) {
 
         console.log(err);
 
@@ -77,9 +76,9 @@ router.post('/', checkBusinessOwner, async function(req, res) {
 
     const { name, description, price, availability } = req.body;
 
-    if (!name || !name.trim() || price === undefined ||
-        price === null || price === '' || !Number.isFinite(Number(price)) ||
-        Number(price) <= 0 ||
+    if (!name || !name.trim() ||
+        price === undefined || price === null || price === '' ||
+        !Number.isFinite(Number(price)) || Number(price) <= 0 ||
         !['Available', 'Out of Stock'].includes(availability)) {
 
         return res.status(400).json({
@@ -114,8 +113,7 @@ router.post('/', checkBusinessOwner, async function(req, res) {
             message: "Product added successfully"
         });
 
-    }
-    catch (err) {
+    } catch (err) {
 
         console.log(err);
 
@@ -180,8 +178,7 @@ router.put('/:id', checkBusinessOwner, async function(req, res) {
             message: "Product updated successfully"
         });
 
-    }
-    catch (err) {
+    } catch (err) {
 
         console.log(err);
 
@@ -229,13 +226,19 @@ router.delete('/:id', checkBusinessOwner, async function(req, res) {
             message: "Product deleted successfully"
         });
 
-    }
-    catch (err) {
+    } catch (err) {
 
         console.log(err);
 
+        // Product is linked to an existing order
+        if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+            return res.status(409).json({
+                message: "This product is linked to an existing order and cannot be deleted. Please edit the product and mark it as Out of Stock."
+            });
+        }
+
         res.status(500).json({
-            message: "Unable to delete product"
+            message: "Unable to delete product. Please try again."
         });
 
     }

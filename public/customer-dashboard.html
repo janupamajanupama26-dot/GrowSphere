@@ -5,14 +5,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GrowSphere | Customer Dashboard</title>
+    <title>GrowSphere | Dashboard</title>
+
     <link rel="stylesheet" href="css/style.css">
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #faf7fc;
+            color: #382052;
+            font-family: Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            width: 100%;
+            min-height: 90px;
+            padding: 10px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            background: white;
+            box-shadow: 0 2px 12px rgba(56,32,82,.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            flex: 0 0 auto;
+        }
+
+        .logo img {
+            display: block;
+            width: 190px;
+            max-width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 22px;
+        }
+
+        .nav-menu a {
+            color: #7626a8;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .nav-menu a:hover {
+            color: #c13bc2;
+        }
+
+        .logout-btn {
+            padding: 11px 22px;
+            background: #7626a8;
+            color: white;
+            border: none;
+            border-radius: 22px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: #c13bc2;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 44px;
+            height: 42px;
+            border: none;
+            background: #7626a8;
+            color: white;
+            font-size: 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
         .dashboard {
             min-height: 80vh;
             padding: 40px 6%;
-            background: #faf7fc;
         }
 
         .dashboard-heading {
@@ -29,7 +115,7 @@
         }
 
         .welcome-text {
-            color: #c13bc2;
+            color: #c13bc2 !important;
             font-weight: bold;
         }
 
@@ -44,7 +130,7 @@
             padding: 25px;
             border-radius: 14px;
             border: 1px solid #eee3f5;
-            box-shadow: 0 4px 15px rgba(70, 30, 100, 0.06);
+            box-shadow: 0 4px 15px rgba(70,30,100,.06);
         }
 
         .dashboard-card h3 {
@@ -55,6 +141,7 @@
         .dashboard-card p {
             color: #71677b;
             font-size: 14px;
+            line-height: 1.6;
         }
 
         .dashboard-card a {
@@ -62,30 +149,106 @@
             margin-top: 15px;
             color: #a33bd1;
             font-weight: bold;
+            text-decoration: none;
         }
 
         .dashboard-card a:hover {
             text-decoration: underline;
         }
 
-        .logout-btn {
-            padding: 10px 20px;
-            background: #7626a8;
-            color: white;
-            border: none;
-            border-radius: 20px;
-            cursor: pointer;
+        footer {
+            padding: 20px;
+            text-align: center;
+            background: white;
+            color: #71677b;
         }
 
-        @media(max-width: 800px) {
+        @media (max-width: 1024px) {
+
+            .navbar {
+                min-height: 85px;
+                padding: 10px 4%;
+            }
+
+            .logo {
+                margin-right: auto;
+            }
+
+            .logo img {
+                width: 175px;
+                max-width: 65vw;
+            }
+
+            .menu-toggle {
+                display: flex;
+                margin-left: 12px;
+            }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                padding: 20px 6%;
+                background: white;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                box-shadow: 0 8px 15px rgba(56,32,82,.12);
+                border-top: 1px solid #eee3f5;
+            }
+
+            .nav-menu.active {
+                display: flex;
+                animation: menuAppear 0.25s ease;
+            }
+
+            .nav-menu a {
+                display: block;
+                width: 100%;
+                padding: 14px 5px;
+                border-bottom: 1px solid #eee3f5;
+            }
+
+            .nav-menu .logout-btn {
+                width: 100%;
+                margin-top: 15px;
+            }
+        }
+
+        @keyframes menuAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 800px) {
             .dashboard-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
 
-        @media(max-width: 550px) {
+        @media (max-width: 550px) {
+            .dashboard {
+                padding: 30px 5%;
+            }
+
             .dashboard-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .dashboard-heading h1 {
+                font-size: 26px;
+            }
+
+            .logo img {
+                width: 145px;
             }
         }
     </style>
@@ -93,33 +256,52 @@
 
 <body>
 
-    <!-- NAVIGATION -->
     <nav class="navbar">
 
         <div class="logo">
-            <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+            <a href="customer-dashboard.html">
+                <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+            </a>
         </div>
 
-        <div class="nav-buttons">
+        <button class="menu-toggle" id="menuToggle"
+            type="button"
+            aria-label="Open navigation"
+            aria-expanded="false"
+            aria-controls="navMenu">
+            ☰
+        </button>
+
+        <div class="nav-menu" id="navMenu">
+
+            <a href="customer-dashboard.html">Dashboard</a>
+            <a href="businesses.html">Businesses</a>
+            <a href="customer-products.html">Products</a>
+            <a href="orders.html">My Orders</a>
+            <a href="enquiries.html">My Enquiries</a>
+            <a href="customer-profile.html">My Profile</a>
+
             <button class="logout-btn" onclick="logout()">Logout</button>
+
         </div>
 
     </nav>
 
-
-    <!-- CUSTOMER DASHBOARD -->
     <main class="dashboard">
 
         <div class="dashboard-heading">
 
-            <p class="welcome-text">CUSTOMER PORTAL</p>
+            <p class="welcome-text" id="portalLabel">CUSTOMER PORTAL</p>
 
-            <h1>Welcome, <span id="userName">Customer</span>!</h1>
+            <h1>
+                Welcome, <span id="userName">Customer</span>!
+            </h1>
 
-            <p>Discover businesses, explore products and manage your orders.</p>
+            <p id="welcomeDescription">
+                Discover businesses, explore products and manage your orders.
+            </p>
 
         </div>
-
 
         <div class="dashboard-grid">
 
@@ -132,7 +314,7 @@
             <div class="dashboard-card">
                 <h3>Browse Products</h3>
                 <p>Explore products offered by different businesses.</p>
-                <a href="products.html">Browse Products →</a>
+                <a href="customer-products.html">Browse Products →</a>
             </div>
 
             <div class="dashboard-card">
@@ -149,30 +331,75 @@
 
             <div class="dashboard-card">
                 <h3>My Profile</h3>
-                <p>View and manage your account information.</p>
+                <p>View your account information.</p>
                 <a href="customer-profile.html">Manage Profile →</a>
+            </div>
+
+            <div class="dashboard-card" id="businessOwnerCard" style="display:none;">
+                <h3>Business Owner Section</h3>
+                <p>View and manage your registered business information.</p>
+                <a href="business-profile.html">Manage Business Overview →</a>
             </div>
 
         </div>
 
     </main>
 
-
-    <!-- FOOTER -->
     <footer>
         <p>© 2026 GrowSphere. All rights reserved.</p>
         <p>Your Business. Your Growth. Your Sphere.</p>
     </footer>
 
-
-    <!-- CUSTOMER ACCESS CHECK -->
     <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+
+        menuToggle.addEventListener('click', function() {
+
+            const isOpen = navMenu.classList.toggle('active');
+
+            menuToggle.setAttribute('aria-expanded', isOpen);
+            menuToggle.innerHTML = isOpen ? '&times;' : '&#9776;';
+
+        });
+
+        navMenu.querySelectorAll('a').forEach(function(link) {
+
+            link.addEventListener('click', function() {
+                navMenu.classList.remove('active');
+                menuToggle.setAttribute('aria-expanded', 'false');
+                menuToggle.innerHTML = '&#9776;';
+            });
+
+        });
+
+        document.addEventListener('keydown', function(event) {
+
+            if (event.key === 'Escape') {
+                navMenu.classList.remove('active');
+                menuToggle.setAttribute('aria-expanded', 'false');
+                menuToggle.innerHTML = '&#9776;';
+            }
+
+        });
+
+        window.addEventListener('resize', function() {
+
+            if (window.innerWidth > 1024) {
+                navMenu.classList.remove('active');
+                menuToggle.setAttribute('aria-expanded', 'false');
+                menuToggle.innerHTML = '&#9776;';
+            }
+
+        });
 
         async function checkAccess() {
 
             try {
 
-                const response = await fetch('/api/auth/me');
+                const response = await fetch('/api/auth/me', {
+                    credentials: 'same-origin'
+                });
 
                 if (!response.ok) {
                     window.location.href = 'login.html';
@@ -181,25 +408,41 @@
 
                 const user = await response.json();
 
-                if (user.role !== 'customer') {
+                // Allow customer AND both accounts
+                if (user.role !== 'customer' && user.role !== 'both') {
                     window.location.href = 'login.html';
                     return;
                 }
 
-                document.getElementById('userName').textContent = user.name;
+                document.getElementById('userName').textContent =
+                    user.name || 'User';
 
-            }
-            catch (error) {
+                if (user.role === 'both') {
+
+                    document.getElementById('portalLabel').textContent =
+                        'CUSTOMER & BUSINESS OWNER PORTAL';
+
+                    document.getElementById('welcomeDescription').textContent =
+                        'Manage your business, explore products and manage your orders.';
+
+                    document.getElementById('businessOwnerCard').style.display =
+                        'block';
+
+                }
+
+            } catch (error) {
+
                 window.location.href = 'login.html';
+
             }
 
         }
 
-
         async function logout() {
 
             await fetch('/api/auth/logout', {
-                method: 'POST'
+                method: 'POST',
+                credentials: 'same-origin'
             });
 
             window.location.href = 'login.html';
@@ -207,7 +450,6 @@
         }
 
         checkAccess();
-
     </script>
 
 </body>

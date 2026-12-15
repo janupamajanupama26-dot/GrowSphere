@@ -6,9 +6,78 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GrowSphere | Register</title>
+
     <link rel="stylesheet" href="css/style.css">
 
     <style>
+        /* NAVBAR */
+
+        .navbar {
+            width: 100%;
+            min-height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 5%;
+            gap: 20px;
+            position: relative;
+            box-sizing: border-box;
+            background: white;
+            z-index: 1000;
+        }
+
+        .navbar .logo {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            margin-right: auto;
+        }
+
+        .navbar .logo img {
+            display: block;
+            width: 155px;
+            max-height: 55px;
+            object-fit: contain;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #382052;
+            font-weight: 600;
+        }
+
+        .nav-buttons {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .nav-buttons a {
+            text-decoration: none;
+        }
+
+        .menu-toggle {
+            display: none;
+            border: none;
+            background: transparent;
+            color: #382052;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 5px;
+            line-height: 1;
+        }
+
+        /* REGISTER PAGE */
+
         .register-page {
             min-height: 85vh;
             display: flex;
@@ -25,6 +94,7 @@
             background: white;
             border-radius: 18px;
             box-shadow: 0 8px 30px rgba(70, 30, 100, 0.10);
+            box-sizing: border-box;
         }
 
         .register-box h1 {
@@ -54,6 +124,7 @@
             border-radius: 8px;
             font-size: 15px;
             outline: none;
+            box-sizing: border-box;
         }
 
         .register-box input:focus,
@@ -90,18 +161,89 @@
             margin-top: 15px;
             font-weight: bold;
         }
+
+        /* MOBILE NAVIGATION */
+
+        @media (max-width: 768px) {
+
+            .navbar {
+                min-height: 70px;
+                padding: 10px 18px;
+                flex-wrap: wrap;
+                gap: 0;
+            }
+
+            .navbar .logo {
+                margin-right: auto;
+            }
+
+            .navbar .logo img {
+                width: 135px;
+                max-height: 48px;
+            }
+
+            .menu-toggle {
+                display: block;
+                order: 2;
+                margin-left: 12px;
+            }
+
+            .nav-buttons {
+                order: 1;
+                margin-left: auto;
+            }
+
+            .nav-links {
+                display: none;
+                order: 3;
+                width: 100%;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0;
+                padding: 10px 0;
+                margin-top: 10px;
+                border-top: 1px solid #eee3f5;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links li {
+                width: 100%;
+            }
+
+            .nav-links a {
+                display: block;
+                width: 100%;
+                padding: 12px 5px;
+            }
+
+            .register-box {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .navbar .logo img {
+                width: 115px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
+    <!-- NAVIGATION -->
     <nav class="navbar">
 
         <div class="logo">
-            <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+            <a href="index.html">
+                <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+            </a>
         </div>
 
-        <ul class="nav-links">
+        <ul class="nav-links" id="navMenu">
             <li><a href="index.html">Home</a></li>
             <li><a href="features.html">Features</a></li>
             <li><a href="about.html">About</a></li>
@@ -111,8 +253,15 @@
             <a href="login.html" class="login-btn">Login</a>
         </div>
 
+        <button class="menu-toggle" id="menuToggle"
+            type="button" aria-label="Toggle navigation"
+            aria-expanded="false" aria-controls="navMenu">
+            ☰
+        </button>
+
     </nav>
 
+    <!-- REGISTER FORM -->
     <section class="register-page">
 
         <div class="register-box">
@@ -187,13 +336,35 @@
 
     </section>
 
+    <!-- FOOTER -->
     <footer>
         <p>© 2026 GrowSphere. All rights reserved.</p>
         <p>Your Business. Your Growth. Your Sphere.</p>
     </footer>
 
+    <!-- HAMBURGER JAVASCRIPT -->
     <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
 
+        menuToggle.addEventListener('click', function () {
+            const isOpen = navMenu.classList.toggle('active');
+
+            menuToggle.textContent = isOpen ? '✕' : '☰';
+            menuToggle.setAttribute('aria-expanded', isOpen);
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 768) {
+                navMenu.classList.remove('active');
+                menuToggle.textContent = '☰';
+                menuToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+    </script>
+
+    <!-- REGISTRATION JAVASCRIPT -->
+    <script>
         const role = document.getElementById('role');
         const businessField = document.getElementById('businessField');
         const businessName = document.getElementById('business_name');
@@ -232,44 +403,32 @@
             try {
 
                 const response = await fetch('/api/auth/register', {
-
                     method: 'POST',
-
                     headers: {
                         'Content-Type': 'application/json'
                     },
-
                     body: JSON.stringify(formData)
-
                 });
 
                 const result = await response.json();
 
                 if (response.ok) {
-
                     message.style.color = 'green';
                     message.textContent = result.message;
-
                     window.location.href = result.redirect;
-
                 }
                 else {
-
                     message.style.color = 'red';
                     message.textContent = result.message;
-
                 }
 
             }
             catch (error) {
-
                 message.style.color = 'red';
                 message.textContent = 'Unable to connect to the server.';
-
             }
 
         });
-
     </script>
 
 </body>

@@ -5,8 +5,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>GrowSphere | Business Dashboard</title>
+
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/navbar.css">
 
     <style>
         .dashboard {
@@ -28,6 +31,11 @@
             color: #71677b;
         }
 
+        .welcome-text {
+            color: #c13bc2;
+            font-weight: bold;
+        }
+
         .dashboard-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -40,6 +48,11 @@
             border-radius: 14px;
             border: 1px solid #eee3f5;
             box-shadow: 0 4px 15px rgba(70, 30, 100, 0.06);
+            transition: transform 0.2s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px);
         }
 
         .dashboard-card h3 {
@@ -57,15 +70,11 @@
             margin-top: 15px;
             color: #a33bd1;
             font-weight: bold;
+            text-decoration: none;
         }
 
         .dashboard-card a:hover {
             text-decoration: underline;
-        }
-
-        .welcome-text {
-            color: #c13bc2;
-            font-weight: bold;
         }
 
         .logout-btn {
@@ -75,6 +84,11 @@
             border: none;
             border-radius: 20px;
             cursor: pointer;
+            font-weight: bold;
+        }
+
+        .logout-btn:hover {
+            background: #c13bc2;
         }
 
         @media(max-width: 800px) {
@@ -84,8 +98,16 @@
         }
 
         @media(max-width: 550px) {
+            .dashboard {
+                padding: 25px 4%;
+            }
+
             .dashboard-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .dashboard-heading h1 {
+                font-size: 26px;
             }
         }
     </style>
@@ -96,28 +118,56 @@
     <nav class="navbar">
 
         <div class="logo">
-            <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+            <a href="business-dashboard.html">
+                <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+            </a>
         </div>
 
-        <div class="nav-buttons">
-            <button class="logout-btn" onclick="logout()">Logout</button>
+        <button
+            class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="navMenu">
+            &#9776;
+        </button>
+
+        <div class="nav-menu" id="navMenu">
+
+            <ul class="nav-links">
+                <li><a href="business-dashboard.html">Dashboard</a></li>
+                <li><a href="business-profile.html">Profile</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li><a href="orders.html">Orders</a></li>
+                <li><a href="enquiries.html">Enquiries</a></li>
+                <li><a href="analytics.html">Analytics</a></li>
+                <li><a href="resources.html">Resources</a></li>
+            </ul>
+
+            <div class="nav-buttons">
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+
         </div>
 
     </nav>
-
 
     <main class="dashboard">
 
         <div class="dashboard-heading">
 
-            <p class="welcome-text">BUSINESS OWNER PORTAL</p>
+            <p class="welcome-text" id="portalLabel">BUSINESS OWNER PORTAL</p>
 
-            <h1>Welcome, <span id="userName">Business Owner</span>!</h1>
+            <h1>
+                Welcome, <span id="userName">Business Owner</span>!
+            </h1>
 
-            <p>Manage your business and track your growth with GrowSphere.</p>
+            <p>
+                Manage your business and track your growth with GrowSphere.
+            </p>
 
         </div>
-
 
         <div class="dashboard-grid">
 
@@ -161,12 +211,12 @@
 
     </main>
 
-
     <footer>
         <p>© 2026 GrowSphere. All rights reserved.</p>
         <p>Your Business. Your Growth. Your Sphere.</p>
     </footer>
 
+    <script src="js/navbar.js"></script>
 
     <script>
 
@@ -174,7 +224,9 @@
 
             try {
 
-                const response = await fetch('/api/auth/me');
+                const response = await fetch('/api/auth/me', {
+                    credentials: 'same-origin'
+                });
 
                 if (!response.ok) {
                     window.location.href = 'login.html';
@@ -183,26 +235,45 @@
 
                 const user = await response.json();
 
-                if (user.role !== 'business_owner') {
+                // Allow business_owner and both accounts
+                if (user.role !== 'business_owner' && user.role !== 'both') {
                     window.location.href = 'login.html';
                     return;
                 }
 
-                document.getElementById('userName').textContent = user.name;
+                document.getElementById('userName').textContent =
+                    user.name || 'Business Owner';
+
+                if (user.role === 'both') {
+                    document.getElementById('portalLabel').textContent =
+                        'CUSTOMER & BUSINESS OWNER PORTAL';
+                }
 
             }
             catch (error) {
+
+                console.error('Access check error:', error);
                 window.location.href = 'login.html';
+
             }
 
         }
 
-
         async function logout() {
 
-            await fetch('/api/auth/logout', {
-                method: 'POST'
-            });
+            try {
+
+                await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    credentials: 'same-origin'
+                });
+
+            }
+            catch (error) {
+
+                console.error('Logout error:', error);
+
+            }
 
             window.location.href = 'login.html';
 

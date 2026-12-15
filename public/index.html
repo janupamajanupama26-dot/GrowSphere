@@ -1,7 +1,5 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,21 +8,17 @@
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/home-animations.css">
 </head>
 
 <body>
 
-    <!-- NAVIGATION BAR -->
-
     <nav class="navbar">
-
         <div class="logo">
             <a href="index.html">
                 <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
             </a>
         </div>
-
-        <!-- MOBILE MENU BUTTON -->
 
         <button
             class="menu-toggle"
@@ -36,10 +30,7 @@
             &#9776;
         </button>
 
-        <!-- NAVIGATION LINKS -->
-
         <div class="nav-menu" id="navMenu">
-
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="features.html">Features</a></li>
@@ -50,25 +41,24 @@
                 <a href="login.html" class="login-btn">Login</a>
                 <a href="register.html" class="register-btn">Get Started</a>
             </div>
-
         </div>
-
     </nav>
 
-
     <!-- HERO SECTION -->
+    <section class="hero animated-hero">
+        <div class="hero-orb orb-one"></div>
+        <div class="hero-orb orb-two"></div>
+        <div class="hero-orb orb-three"></div>
 
-    <section class="hero">
-
-        <div class="hero-content">
-
+        <div class="hero-content reveal">
             <p class="hero-tagline">
+                <span class="tagline-dot"></span>
                 YOUR BUSINESS. YOUR GROWTH. YOUR SPHERE.
             </p>
 
             <h1>
                 Build Your Business.
-                <span>Grow Beyond Limits.</span>
+                <span class="changing-text">Grow Beyond Limits.</span>
             </h1>
 
             <p class="hero-description">
@@ -78,57 +68,55 @@
             </p>
 
             <div class="hero-buttons">
-
-                <a href="register.html" class="register-btn">
-                    Get Started →
+                <a href="register.html" class="register-btn hero-primary">
+                    Get Started <span>→</span>
                 </a>
 
-                <a href="features.html" class="login-btn">
+                <a href="features.html" class="login-btn hero-secondary">
                     Explore Features
                 </a>
-
             </div>
 
             <div class="hero-trust">
-
                 <span>Manage your business</span>
                 <span>Connect with customers</span>
                 <span>Grow with confidence</span>
-
             </div>
-
         </div>
 
-
-        <!-- HERO IMAGE -->
-
-        <div class="hero-image">
-
+        <div class="hero-image hero-visual reveal">
             <img
                 src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1100&q=85"
                 alt="Entrepreneurs working together on business growth">
 
             <div class="image-caption">
-
                 <strong>Grow Your Business</strong>
-
                 <p>Manage. Connect. Grow.</p>
-
             </div>
 
+            <div class="floating-card floating-card-top">
+                <div class="floating-icon">↗</div>
+                <div>
+                    <strong>Business Growth</strong>
+                    <p>Move forward every day</p>
+                </div>
+            </div>
+
+            <div class="floating-card floating-card-bottom">
+                <div class="floating-icon pink-icon">✓</div>
+                <div>
+                    <strong>Everything Together</strong>
+                    <p>Your business, one platform</p>
+                </div>
+            </div>
         </div>
 
+        <div class="hero-bottom-glow"></div>
     </section>
 
-
     <!-- INTRODUCTION SECTION -->
-
-    <section class="home-intro">
-
-        <p class="section-label">
-            WELCOME TO GROWSPHERE
-        </p>
-
+    <section class="home-intro reveal">
+        <p class="section-label">WELCOME TO GROWSPHERE</p>
         <h2>Everything Your Business Needs, In One Place</h2>
 
         <p>
@@ -138,101 +126,86 @@
             daily activities and grow their businesses.
         </p>
 
+        <div class="intro-highlight">
+            <span>Discover</span>
+            <span class="highlight-divider">✦</span>
+            <span>Connect</span>
+            <span class="highlight-divider">✦</span>
+            <span>Grow</span>
+        </div>
     </section>
 
-
     <!-- FEATURES PREVIEW SECTION -->
-
     <section class="features-section">
-
-        <p class="section-label">OUR PLATFORM</p>
-
-        <h2>What You Can Do With GrowSphere</h2>
-
-        <p class="section-description">
-            Powerful tools to help you manage and grow your business.
-        </p>
+        <div class="reveal">
+            <p class="section-label">OUR PLATFORM</p>
+            <h2>What You Can Do With GrowSphere</h2>
+            <p class="section-description">
+                Powerful tools to help you manage and grow your business.
+            </p>
+        </div>
 
         <div class="feature-container">
-
-            <div class="feature-card">
-
+            <div class="feature-card reveal">
                 <div class="feature-icon">▦</div>
-
                 <h3>Business Dashboard</h3>
-
                 <p>
                     View important business information
                     and activities in one place.
                 </p>
-
+                <span class="card-decoration">01</span>
             </div>
 
-            <div class="feature-card">
-
+            <div class="feature-card reveal">
                 <div class="feature-icon">◇</div>
-
                 <h3>Product Management</h3>
-
                 <p>
                     Add, update and manage your
                     business products.
                 </p>
-
+                <span class="card-decoration">02</span>
             </div>
 
-            <div class="feature-card">
-
+            <div class="feature-card reveal">
                 <div class="feature-icon">🛒</div>
-
                 <h3>Order Management</h3>
-
                 <p>
                     Keep track of customer orders
                     and their status.
                 </p>
-
+                <span class="card-decoration">03</span>
             </div>
 
-            <div class="feature-card">
-
+            <div class="feature-card reveal">
                 <div class="feature-icon">↗</div>
-
                 <h3>Sales Analytics</h3>
-
                 <p>
                     Understand your business
                     performance through sales data.
                 </p>
-
+                <span class="card-decoration">04</span>
             </div>
-
         </div>
 
-        <a href="features.html" class="register-btn view-features">
+        <a href="features.html" class="register-btn view-features reveal">
             View All Features →
         </a>
-
     </section>
 
-
     <!-- ABOUT PREVIEW SECTION -->
-
     <section class="home-about">
-
-        <div class="home-about-image">
-
+        <div class="home-about-image reveal">
             <img
                 src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=85"
                 alt="Modern business workspace">
 
+            <div class="about-image-label">
+                <span>✦</span> Ideas into opportunities
+            </div>
         </div>
 
-        <div class="home-about-content">
-
-            <p class="section-label">
-                ABOUT GROWSPHERE
-            </p>
+        <div class="home-about-content reveal">
+            <p class="section-label">ABOUT GROWSPHERE</p>
 
             <h2>
                 Helping Small Businesses Reach Bigger Opportunities
@@ -248,49 +221,73 @@
             <a href="about.html" class="register-btn">
                 Learn More →
             </a>
-
         </div>
-
     </section>
 
+    <!-- FINAL CALL TO ACTION -->
+    <section class="home-cta reveal">
+        <div class="cta-decoration cta-circle-one"></div>
+        <div class="cta-decoration cta-circle-two"></div>
+
+        <p>YOUR NEXT CHAPTER STARTS HERE</p>
+        <h2>Ready to Grow Beyond Limits?</h2>
+
+        <p>
+            Take your business forward with GrowSphere.
+        </p>
+
+        <a href="register.html" class="cta-button">
+            Start Your Journey →
+        </a>
+    </section>
 
     <!-- FOOTER -->
-
     <footer>
-
         <div class="footer-content">
-
             <div class="footer-brand">
-
                 <h3>GrowSphere</h3>
-
-                <p>
-                    Your Business. Your Growth. Your Sphere.
-                </p>
-
+                <p>Your Business. Your Growth. Your Sphere.</p>
             </div>
 
             <div class="footer-links">
-
                 <a href="index.html">Home</a>
                 <a href="features.html">Features</a>
                 <a href="about.html">About</a>
-
             </div>
 
             <p class="copyright">
                 © 2026 GrowSphere. All rights reserved.
             </p>
-
         </div>
-
     </footer>
-
-
-    <!-- MOBILE NAVIGATION SCRIPT -->
 
     <script src="js/navbar.js"></script>
 
-</body>
+    <script>
+        // Scroll reveal animation
+        const revealElements = document.querySelectorAll('.reveal');
 
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.12
+            });
+
+            revealElements.forEach(function(element) {
+                observer.observe(element);
+            });
+        } else {
+            revealElements.forEach(function(element) {
+                element.classList.add('visible');
+            });
+        }
+    </script>
+
+</body>
 </html>

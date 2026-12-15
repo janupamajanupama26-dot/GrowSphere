@@ -1,0 +1,1049 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowSphere | Browse Products</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5eaff;
+            color: #382052;
+            overflow-x: hidden;
+        }
+
+        header {
+            width: 100%;
+            min-height: 90px;
+            padding: 10px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+        }
+
+        .logo {
+            flex-shrink: 0;
+            margin-right: auto;
+        }
+
+        .logo img {
+            display: block;
+            width: 190px;
+            max-width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 22px;
+        }
+
+        .nav-menu a {
+            color: #7626a8;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .nav-menu a:hover {
+            color: #c13bc2;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 44px;
+            height: 42px;
+            border: none;
+            background: #7626a8;
+            color: white;
+            font-size: 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        button {
+            border: none;
+            background: #7626a8;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #a33bd1;
+        }
+
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+            margin: 40px auto;
+            min-height: 70vh;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #71677b;
+            line-height: 1.6;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 22px;
+            color: #7626a8;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            color: #7626a8;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 22px;
+        }
+
+        .product-card {
+            background: white;
+            padding: 24px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(56,32,82,.07);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .product-card h3 {
+            color: #7626a8;
+            margin-bottom: 12px;
+            font-size: 21px;
+        }
+
+        .product-card p {
+            color: #71677b;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .price {
+            color: #382052 !important;
+            font-weight: bold;
+            font-size: 19px;
+        }
+
+        .availability {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #f0e3fa;
+            color: #7626a8;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .add-btn {
+            width: 100%;
+            margin-top: auto;
+            background: #7626a8;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+            text-align: center;
+            color: #71677b;
+            grid-column: 1 / -1;
+        }
+
+        /* CART */
+
+        .cart-section {
+            display: none;
+            background: white;
+            padding: 25px;
+            margin-top: 35px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(56,32,82,.07);
+        }
+
+        .cart-section h2 {
+            color: #7626a8;
+            margin-bottom: 8px;
+        }
+
+        .cart-description {
+            color: #71677b;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 16px 0;
+            border-bottom: 1px solid #eee3f5;
+        }
+
+        .cart-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cart-item-info h3 {
+            color: #382052;
+            font-size: 16px;
+            margin-bottom: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .cart-item-info p {
+            color: #71677b;
+            font-size: 14px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 10px;
+        }
+
+        .quantity-controls button {
+            padding: 5px 11px;
+            min-width: 32px;
+        }
+
+        .quantity {
+            font-weight: bold;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .remove-btn {
+            background: #c13bc2;
+            padding: 8px 11px;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 22px;
+            padding-top: 15px;
+            border-top: 2px solid #eee3f5;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* PAYMENT */
+
+        .payment-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: #faf6ff;
+            border: 1px solid #eee3f5;
+            border-radius: 10px;
+        }
+
+        .payment-section h3 {
+            color: #7626a8;
+            margin-bottom: 12px;
+        }
+
+        .payment-section label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .payment-section select {
+            width: 100%;
+            max-width: 420px;
+            padding: 12px;
+            border: 1px solid #d9c5e8;
+            border-radius: 7px;
+            background: white;
+            color: #382052;
+            font-size: 15px;
+        }
+
+        .payment-note {
+            color: #71677b;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+
+        .cart-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+
+        .clear-btn {
+            background: #71677b;
+        }
+
+        .place-order-btn {
+            background: #c13bc2;
+            padding: 12px 22px;
+        }
+
+        .checkout-note {
+            color: #71677b;
+            font-size: 13px;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        footer {
+            background: white;
+            padding: 20px;
+            text-align: center;
+            color: #71677b;
+            line-height: 1.6;
+        }
+
+        /* MOBILE NAVIGATION */
+
+        @media (max-width: 1024px) {
+            header {
+                min-height: 85px;
+                padding: 10px 4%;
+                flex-wrap: wrap;
+                gap: 0;
+            }
+
+            .logo img {
+                width: 175px;
+                max-width: 65vw;
+            }
+
+            .menu-toggle {
+                display: flex;
+                margin-left: 12px;
+            }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                width: 100%;
+                padding: 20px 6%;
+                background: white;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                box-shadow: 0 8px 15px rgba(56,32,82,.12);
+                border-top: 1px solid #eee3f5;
+            }
+
+            .nav-menu.active {
+                display: flex;
+                animation: menuAppear .25s ease;
+            }
+
+            .nav-menu a {
+                display: block;
+                width: 100%;
+                padding: 14px 5px;
+                border-bottom: 1px solid #eee3f5;
+            }
+        }
+
+        @keyframes menuAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .container {
+                width: 94%;
+                margin: 28px auto;
+            }
+
+            .heading h1 {
+                font-size: 26px;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-card {
+                padding: 20px;
+            }
+
+            .cart-section {
+                padding: 18px;
+            }
+
+            .cart-item {
+                align-items: flex-start;
+            }
+
+            .cart-total {
+                font-size: 18px;
+            }
+
+            .cart-actions {
+                flex-direction: column;
+            }
+
+            .cart-actions button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        <a href="customer-dashboard.html">
+            <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo">
+        </a>
+    </div>
+
+    <button class="menu-toggle" id="menuToggle"
+        type="button"
+        aria-label="Open navigation"
+        aria-expanded="false"
+        aria-controls="navMenu">
+        ☰
+    </button>
+
+    <nav class="nav-menu" id="navMenu">
+        <a href="customer-dashboard.html" id="dashboardLink">Dashboard</a>
+        <a href="businesses.html">Businesses</a>
+        <a href="customer-products.html">Browse Products</a>
+        <a href="orders.html">My Orders</a>
+        <a href="enquiries.html">My Enquiries</a>
+        <a href="customer-profile.html">My Profile</a>
+    </nav>
+
+</header>
+
+<main class="container">
+
+    <a href="businesses.html" class="back-link">
+        ← Back to Businesses
+    </a>
+
+    <div class="heading">
+        <h1 id="pageTitle">Business Products</h1>
+        <p>Explore products, add them to your cart and place your order.</p>
+    </div>
+
+    <p class="message" id="message" role="status" aria-live="polite"></p>
+
+    <div class="product-grid" id="productGrid">
+        <div class="empty">Loading products...</div>
+    </div>
+
+    <!-- SHOPPING CART -->
+
+    <section class="cart-section" id="cartSection">
+
+        <h2>Your Shopping Cart</h2>
+
+        <p class="cart-description">
+            Review your selected products before placing your order.
+        </p>
+
+        <div id="cartItems"></div>
+
+        <div class="cart-total">
+            <span>Total Amount</span>
+            <span id="cartTotal">₹0.00</span>
+        </div>
+
+        <!-- PAYMENT METHOD -->
+
+        <div class="payment-section">
+
+            <h3>Payment Method</h3>
+
+            <label for="paymentMethod">Choose how you want to pay</label>
+
+            <select id="paymentMethod">
+                <option value="">-- Select Payment Method --</option>
+                <option value="COD">Cash on Delivery (COD)</option>
+                <option value="Online Payment">Online Payment (UPI / Card)</option>
+            </select>
+
+            <p class="payment-note" id="paymentNote">
+                Select a payment method before placing your order.
+            </p>
+
+        </div>
+
+        <div class="cart-actions">
+
+            <button class="clear-btn" type="button" id="clearCartBtn">
+                Clear Cart
+            </button>
+
+            <button class="place-order-btn" type="button" id="placeOrderBtn">
+                Place Order
+            </button>
+
+        </div>
+
+        <p class="checkout-note">
+            Your order will be sent to the selected business.
+            The business owner will receive it with Pending status.
+            Online payment is not processed yet.
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 GrowSphere. All rights reserved.</p>
+    <p>Your Business. Your Growth. Your Sphere.</p>
+</footer>
+
+<script>
+    // NAVIGATION
+
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+
+    function closeMenu() {
+        navMenu.classList.remove('active');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', 'Open navigation');
+        menuToggle.innerHTML = '&#9776;';
+    }
+
+    menuToggle.addEventListener('click', function() {
+        const isOpen = navMenu.classList.toggle('active');
+
+        menuToggle.setAttribute('aria-expanded', isOpen);
+        menuToggle.setAttribute(
+            'aria-label',
+            isOpen ? 'Close navigation' : 'Open navigation'
+        );
+
+        menuToggle.innerHTML = isOpen ? '&times;' : '&#9776;';
+    });
+
+    navMenu.querySelectorAll('a').forEach(function(link) {
+        link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeMenu();
+        }
+    });
+
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 1024) {
+            closeMenu();
+        }
+    });
+
+
+    // PRODUCT AND CART DATA
+
+    let products = [];
+    let cart = [];
+    let currentRole = '';
+    let placingOrder = false;
+
+    const productGrid = document.getElementById('productGrid');
+    const cartSection = document.getElementById('cartSection');
+    const cartItems = document.getElementById('cartItems');
+    const cartTotal = document.getElementById('cartTotal');
+    const message = document.getElementById('message');
+    const placeOrderBtn = document.getElementById('placeOrderBtn');
+    const paymentMethod = document.getElementById('paymentMethod');
+    const paymentNote = document.getElementById('paymentNote');
+
+
+    // PAYMENT METHOD INFORMATION
+
+    paymentMethod.addEventListener('change', function() {
+        if (paymentMethod.value === 'COD') {
+            paymentNote.textContent =
+                'You have selected Cash on Delivery. Pay the business when your order is delivered.';
+        } else if (paymentMethod.value === 'Online Payment') {
+            paymentNote.textContent =
+                'You have selected Online Payment. Actual UPI / Card payment is not available yet. No money will be collected online.';
+        } else {
+            paymentNote.textContent =
+                'Select a payment method before placing your order.';
+        }
+    });
+
+
+    // CHECK LOGIN
+
+    async function checkLogin() {
+        try {
+            const response = await fetch('/api/auth/me');
+            const user = await response.json();
+
+            if (!response.ok ||
+                !['customer', 'both'].includes(user.role)) {
+
+                window.location.href = 'login.html';
+                return false;
+            }
+
+            currentRole = user.role;
+
+            if (currentRole === 'both') {
+                document.getElementById('dashboardLink').href =
+                    'both-dashboard.html';
+            }
+
+            return true;
+
+        } catch (error) {
+            window.location.href = 'login.html';
+            return false;
+        }
+    }
+
+
+    // LOAD PRODUCTS
+
+    async function loadProducts() {
+        const params = new URLSearchParams(window.location.search);
+        const businessId = params.get('business_id');
+
+        if (!businessId ||
+            !/^\d+$/.test(businessId) ||
+            Number(businessId) <= 0) {
+
+            productGrid.innerHTML =
+                '<div class="empty">Please select a business to view its products.</div>';
+
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                '/api/catalog/businesses/' +
+                encodeURIComponent(businessId) +
+                '/products'
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                message.textContent =
+                    data.message || 'Unable to load products.';
+
+                productGrid.innerHTML = '';
+                return;
+            }
+
+            products = Array.isArray(data) ? data : [];
+
+            displayProducts(products);
+
+        } catch (error) {
+            message.textContent = 'Unable to connect to the server.';
+            productGrid.innerHTML = '';
+        }
+    }
+
+
+    // DISPLAY PRODUCTS
+
+    function displayProducts(list) {
+        productGrid.innerHTML = '';
+
+        if (!Array.isArray(list) || list.length === 0) {
+            productGrid.innerHTML =
+                '<div class="empty">This business has not listed any products yet.</div>';
+
+            return;
+        }
+
+        list.forEach(function(product) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+
+            const heading = document.createElement('h3');
+            heading.textContent = product.name || 'Unnamed Product';
+
+            const description = document.createElement('p');
+            description.textContent =
+                product.description || 'No description available.';
+
+            const price = document.createElement('p');
+            price.className = 'price';
+            price.textContent =
+                '₹' + Number(product.price).toFixed(2);
+
+            const availability = document.createElement('span');
+            availability.className = 'availability';
+            availability.textContent =
+                product.availability || 'Availability not specified';
+
+            const addButton = document.createElement('button');
+            addButton.className = 'add-btn';
+            addButton.type = 'button';
+
+            const isAvailable =
+                String(product.availability).toLowerCase() === 'available';
+
+            addButton.textContent = isAvailable
+                ? 'Add to Cart'
+                : 'Unavailable';
+
+            addButton.disabled = !isAvailable;
+
+            addButton.addEventListener('click', function() {
+                addToCart(product);
+            });
+
+            card.appendChild(heading);
+            card.appendChild(description);
+            card.appendChild(price);
+            card.appendChild(availability);
+            card.appendChild(addButton);
+
+            productGrid.appendChild(card);
+        });
+    }
+
+
+    // ADD PRODUCT TO CART
+
+    function addToCart(product) {
+        if (placingOrder) return;
+
+        const productId = Number(product.product_id);
+
+        if (!Number.isInteger(productId) || productId <= 0) {
+            message.textContent = 'Invalid product information.';
+            return;
+        }
+
+        const existingItem = cart.find(function(item) {
+            return Number(item.product_id) === productId;
+        });
+
+        if (existingItem) {
+            existingItem.quantity++;
+        } else {
+            cart.push({
+                product_id: productId,
+                name: product.name || 'Unnamed Product',
+                price: Number(product.price),
+                quantity: 1
+            });
+        }
+
+        message.textContent = product.name + ' added to your cart.';
+        displayCart();
+    }
+
+
+    // DISPLAY CART
+
+    function displayCart() {
+        cartItems.innerHTML = '';
+
+        if (cart.length === 0) {
+            cartSection.style.display = 'none';
+            return;
+        }
+
+        cartSection.style.display = 'block';
+
+        cart.forEach(function(item) {
+            const row = document.createElement('div');
+            row.className = 'cart-item';
+
+            const info = document.createElement('div');
+            info.className = 'cart-item-info';
+
+            const name = document.createElement('h3');
+            name.textContent = item.name;
+
+            const price = document.createElement('p');
+            price.textContent =
+                '₹' + item.price.toFixed(2) + ' each';
+
+            const subtotal = document.createElement('p');
+            subtotal.textContent =
+                'Subtotal: ₹' +
+                (item.price * item.quantity).toFixed(2);
+
+            const controls = document.createElement('div');
+            controls.className = 'quantity-controls';
+
+            const minus = document.createElement('button');
+            minus.type = 'button';
+            minus.textContent = '−';
+            minus.disabled = placingOrder;
+
+            minus.addEventListener('click', function() {
+                changeQuantity(item.product_id, -1);
+            });
+
+            const quantity = document.createElement('span');
+            quantity.className = 'quantity';
+            quantity.textContent = item.quantity;
+
+            const plus = document.createElement('button');
+            plus.type = 'button';
+            plus.textContent = '+';
+            plus.disabled = placingOrder;
+
+            plus.addEventListener('click', function() {
+                changeQuantity(item.product_id, 1);
+            });
+
+            controls.appendChild(minus);
+            controls.appendChild(quantity);
+            controls.appendChild(plus);
+
+            info.appendChild(name);
+            info.appendChild(price);
+            info.appendChild(subtotal);
+            info.appendChild(controls);
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'remove-btn';
+            remove.textContent = 'Remove';
+            remove.disabled = placingOrder;
+
+            remove.addEventListener('click', function() {
+                removeFromCart(item.product_id);
+            });
+
+            row.appendChild(info);
+            row.appendChild(remove);
+
+            cartItems.appendChild(row);
+        });
+
+        let total = 0;
+
+        cart.forEach(function(item) {
+            total += item.price * item.quantity;
+        });
+
+        cartTotal.textContent = '₹' + total.toFixed(2);
+
+        document.getElementById('clearCartBtn').disabled = placingOrder;
+        placeOrderBtn.disabled = placingOrder;
+        paymentMethod.disabled = placingOrder;
+
+        placeOrderBtn.textContent = placingOrder
+            ? 'Placing Order...'
+            : 'Place Order';
+    }
+
+
+    // CHANGE QUANTITY
+
+    function changeQuantity(productId, change) {
+        if (placingOrder) return;
+
+        const item = cart.find(function(product) {
+            return Number(product.product_id) === Number(productId);
+        });
+
+        if (!item) return;
+
+        item.quantity += change;
+
+        if (item.quantity <= 0) {
+            removeFromCart(productId);
+            return;
+        }
+
+        displayCart();
+    }
+
+
+    // REMOVE PRODUCT
+
+    function removeFromCart(productId) {
+        if (placingOrder) return;
+
+        cart = cart.filter(function(item) {
+            return Number(item.product_id) !== Number(productId);
+        });
+
+        displayCart();
+        message.textContent = 'Product removed from your cart.';
+    }
+
+
+    // CLEAR CART
+
+    document.getElementById('clearCartBtn').addEventListener('click', function() {
+        if (placingOrder) return;
+
+        cart = [];
+        displayCart();
+        message.textContent = 'Your cart has been cleared.';
+    });
+
+
+    // PLACE ORDER
+
+    async function placeOrder() {
+        if (placingOrder) return;
+
+        if (cart.length === 0) {
+            message.textContent = 'Please add products to your cart first.';
+            return;
+        }
+
+        const selectedPaymentMethod = paymentMethod.value;
+
+        if (!selectedPaymentMethod) {
+            message.textContent = 'Please select a payment method.';
+            paymentMethod.focus();
+            return;
+        }
+
+        const confirmed = confirm(
+            'Are you sure you want to place this order using ' +
+            selectedPaymentMethod + '?'
+        );
+
+        if (!confirmed) return;
+
+        placingOrder = true;
+        message.textContent = 'Placing your order...';
+        displayCart();
+
+        try {
+            const response = await fetch('/api/orders/customer/place', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    items: cart.map(function(item) {
+                        return {
+                            product_id: item.product_id,
+                            quantity: item.quantity
+                        };
+                    }),
+                    payment_method: selectedPaymentMethod
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                message.textContent =
+                    data.message || 'Unable to place your order.';
+
+                placingOrder = false;
+                displayCart();
+                return;
+            }
+
+            cart = [];
+            displayCart();
+
+            alert(
+                'Order placed successfully!\n\n' +
+                'Order ID: #' + data.order_id +
+                '\nTotal: ₹' + Number(data.total).toFixed(2) +
+                '\nPayment Method: ' + data.payment_method
+            );
+
+            window.location.href = currentRole === 'both'
+                ? 'orders.html?view=customer'
+                : 'orders.html';
+
+        } catch (error) {
+            message.textContent =
+                'Unable to connect to the server. Please try again.';
+
+            placingOrder = false;
+            displayCart();
+        }
+    }
+
+    placeOrderBtn.addEventListener('click', placeOrder);
+
+
+    // INITIALIZE PAGE
+
+    async function initializePage() {
+        if (await checkLogin()) {
+            await loadProducts();
+        }
+    }
+
+    initializePage();
+
+</script>
+
+</body>
+</html>

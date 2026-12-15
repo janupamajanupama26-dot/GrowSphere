@@ -22,21 +22,65 @@
 
         header {
             background: white;
-            padding: 18px 6%;
+            padding: 14px 6%;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 20px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-            flex-wrap: wrap;
-            gap: 12px;
+            position: relative;
+            z-index: 100;
         }
 
-        header h2 {
-            color: #7626a8;
+        .header-left {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            width: 155px;
+            max-height: 65px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: #7626a8;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            width: 42px;
+            height: 40px;
+            font-size: 25px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .nav-menu a {
+            color: #382052;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-menu a:hover {
+            color: #c13bc2;
         }
 
         .header-buttons {
             display: flex;
+            align-items: center;
             gap: 10px;
             flex-wrap: wrap;
         }
@@ -45,10 +89,11 @@
             text-decoration: none;
             color: white;
             background: #7626a8;
-            padding: 10px 18px;
+            padding: 10px 15px;
             border-radius: 7px;
             border: none;
             cursor: pointer;
+            font-size: 13px;
         }
 
         .switch-btn {
@@ -117,7 +162,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 650px;
+            min-width: 850px;
         }
 
         th, td {
@@ -151,6 +196,11 @@
             background: #a33bd1;
         }
 
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .message {
             margin-bottom: 15px;
             color: #7626a8;
@@ -166,13 +216,78 @@
             background: #c13bc2;
         }
 
-        @media(max-width: 600px) {
+        .cancel-btn {
+            background: #d64545;
+            margin-top: 5px;
+        }
+
+        .cancel-btn:hover {
+            background: #b52f2f;
+        }
+
+        @media(max-width: 1024px) {
             header {
-                padding: 15px 4%;
+                padding: 12px 4%;
+                flex-wrap: wrap;
             }
 
+            .header-left {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .logo {
+                width: 135px;
+                max-height: 55px;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .nav-menu {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                padding: 8px 0 12px;
+            }
+
+            .nav-menu.active {
+                display: flex;
+            }
+
+            .nav-menu > a {
+                padding: 13px 10px;
+                border-bottom: 1px solid #f0e6f5;
+            }
+
+            .header-buttons {
+                flex-direction: column;
+                align-items: stretch;
+                width: 100%;
+                padding-top: 10px;
+            }
+
+            .header-buttons a,
+            .header-buttons button {
+                width: 100%;
+                text-align: center;
+            }
+
+            #switchButtons {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                width: 100%;
+            }
+        }
+
+        @media(max-width: 600px) {
             .container {
                 width: 94%;
+                margin: 25px auto;
             }
 
             .table-container {
@@ -182,6 +297,19 @@
             .heading h1 {
                 font-size: 25px;
             }
+
+            .summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .summary-card {
+                padding: 16px;
+            }
+
+            .summary-card h2 {
+                font-size: 23px;
+            }
         }
     </style>
 </head>
@@ -189,39 +317,54 @@
 <body>
 
 <header>
-
-    <h2>GrowSphere</h2>
-
-    <div class="header-buttons">
-
-        <div id="switchButtons" style="display:none;">
-            <button class="switch-btn" id="ownerBtn" onclick="switchView('owner')">
-                Owner Orders
-            </button>
-
-            <button class="switch-btn" id="customerBtn" onclick="switchView('customer')">
-                My Orders
-            </button>
-        </div>
-
-        <a href="business-dashboard.html" class="back-btn" id="backButton">
-            Back to Dashboard
+    <div class="header-left">
+        <a href="index.html">
+            <img src="images/growsphere-logo.jpg" alt="GrowSphere Logo" class="logo">
         </a>
 
+        <button class="menu-toggle" id="menuToggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false">
+            ☰
+        </button>
     </div>
 
+    <nav class="nav-menu" id="navMenu">
+
+        <div id="navLinks" style="display: contents;"></div>
+
+        <div class="header-buttons">
+
+            <div id="switchButtons" style="display:none;">
+
+                <button class="switch-btn" id="ownerBtn"
+                    onclick="switchView('owner')">
+                    Owner Orders
+                </button>
+
+                <button class="switch-btn" id="customerBtn"
+                    onclick="switchView('customer')">
+                    My Orders
+                </button>
+
+            </div>
+
+            <a href="business-dashboard.html"
+                class="back-btn"
+                id="backButton">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+    </nav>
 </header>
 
 <div class="container">
 
     <div class="heading">
-
         <h1 id="pageTitle">Order Management</h1>
-
-        <p id="pageDescription">
-            View and manage your orders.
-        </p>
-
+        <p id="pageDescription">View and manage your orders.</p>
     </div>
 
     <div class="summary">
@@ -255,7 +398,6 @@
         <p class="message" id="message"></p>
 
         <table>
-
             <thead id="ordersHead"></thead>
 
             <tbody id="ordersTable">
@@ -263,7 +405,6 @@
                     <td class="empty">Loading orders...</td>
                 </tr>
             </tbody>
-
         </table>
 
     </div>
@@ -275,6 +416,54 @@
 let orders = [];
 let currentRole = '';
 let currentView = '';
+
+/* HAMBURGER MENU */
+
+const menuToggle = document.getElementById('menuToggle');
+const navMenu = document.getElementById('navMenu');
+
+menuToggle.addEventListener('click', function() {
+
+    navMenu.classList.toggle('active');
+
+    const isOpen = navMenu.classList.contains('active');
+
+    menuToggle.textContent = isOpen ? '×' : '☰';
+    menuToggle.setAttribute('aria-expanded', isOpen);
+
+});
+
+document.querySelectorAll('#navMenu a').forEach(function(link) {
+
+    link.addEventListener('click', function() {
+        navMenu.classList.remove('active');
+        menuToggle.textContent = '☰';
+        menuToggle.setAttribute('aria-expanded', 'false');
+    });
+
+});
+
+document.addEventListener('keydown', function(event) {
+
+    if (event.key === 'Escape') {
+        navMenu.classList.remove('active');
+        menuToggle.textContent = '☰';
+        menuToggle.setAttribute('aria-expanded', 'false');
+    }
+
+});
+
+window.addEventListener('resize', function() {
+
+    if (window.innerWidth > 1024) {
+        navMenu.classList.remove('active');
+        menuToggle.textContent = '☰';
+        menuToggle.setAttribute('aria-expanded', 'false');
+    }
+
+});
+
+/* LOGIN CHECK */
 
 async function checkLogin() {
 
@@ -303,7 +492,8 @@ async function checkLogin() {
             currentView = 'customer';
         }
         else {
-            const requestedView = new URLSearchParams(window.location.search).get('view');
+            const requestedView =
+                new URLSearchParams(window.location.search).get('view');
 
             currentView = requestedView === 'customer' ? 'customer' : 'owner';
 
@@ -320,17 +510,51 @@ async function checkLogin() {
             document.getElementById('backButton').href = 'business-dashboard.html';
         }
 
+        setupNavigation();
+
         return true;
 
     }
     catch (error) {
-
         window.location.href = 'login.html';
         return false;
-
     }
 
 }
+
+/* ROLE-BASED NAVIGATION */
+
+function setupNavigation() {
+
+    const navLinks = document.getElementById('navLinks');
+
+    const dashboardLink = currentRole === 'customer'
+        ? 'customer-dashboard.html'
+        : currentRole === 'both'
+            ? 'both-dashboard.html'
+            : 'business-dashboard.html';
+
+    let links = `
+        <a href="${dashboardLink}">Dashboard</a>
+    `;
+
+    if (currentRole === 'customer' || currentRole === 'both') {
+
+        links += `
+            <a href="businesses.html">Businesses</a>
+            <a href="customer-products.html">Browse Products</a>
+            <a href="orders.html?view=customer">My Orders</a>
+            <a href="enquiries.html?view=customer">My Enquiries</a>
+            <a href="customer-profile.html">My Profile</a>
+        `;
+
+    }
+
+    navLinks.innerHTML = links;
+
+}
+
+/* SWITCH OWNER / CUSTOMER VIEW */
 
 function switchView(view) {
 
@@ -349,6 +573,16 @@ function switchView(view) {
 
 }
 
+/* PAYMENT METHOD DISPLAY */
+
+function getPaymentMethod(order) {
+
+    return order.payment_method || 'Not Recorded';
+
+}
+
+/* LOAD ORDERS */
+
 async function loadOrders() {
 
     const message = document.getElementById('message');
@@ -360,6 +594,7 @@ async function loadOrders() {
     if (currentView === 'owner') {
 
         document.getElementById('pageTitle').textContent = 'Order Management';
+
         document.getElementById('pageDescription').textContent =
             'View customer orders received by your business.';
 
@@ -369,6 +604,7 @@ async function loadOrders() {
     else {
 
         document.getElementById('pageTitle').textContent = 'My Orders';
+
         document.getElementById('pageDescription').textContent =
             'View your purchases and track their status.';
 
@@ -376,8 +612,15 @@ async function loadOrders() {
 
     }
 
-    document.getElementById('ownerBtn').classList.toggle('active', currentView === 'owner');
-    document.getElementById('customerBtn').classList.toggle('active', currentView === 'customer');
+    document.getElementById('ownerBtn').classList.toggle(
+        'active',
+        currentView === 'owner'
+    );
+
+    document.getElementById('customerBtn').classList.toggle(
+        'active',
+        currentView === 'customer'
+    );
 
     if (currentRole === 'both') {
         document.getElementById('switchButtons').style.display = 'flex';
@@ -413,6 +656,8 @@ async function loadOrders() {
 
 }
 
+/* DISPLAY ORDERS */
+
 function displayOrders() {
 
     const table = document.getElementById('ordersTable');
@@ -429,6 +674,7 @@ function displayOrders() {
                 <th>Email</th>
                 <th>Date</th>
                 <th>Total</th>
+                <th>Payment Method</th>
                 <th>Status</th>
                 <th>Action</th>
             </tr>
@@ -443,7 +689,9 @@ function displayOrders() {
                 <th>Business</th>
                 <th>Date</th>
                 <th>Total</th>
+                <th>Payment Method</th>
                 <th>Status</th>
+                <th>Action</th>
             </tr>
         `;
 
@@ -454,8 +702,9 @@ function displayOrders() {
         const row = document.createElement('tr');
         const cell = document.createElement('td');
 
-        cell.colSpan = currentView === 'owner' ? 7 : 5;
+        cell.colSpan = currentView === 'owner' ? 8 : 7;
         cell.className = 'empty';
+
         cell.textContent = currentView === 'owner'
             ? 'No orders received yet.'
             : 'You have not placed any orders yet.';
@@ -472,6 +721,7 @@ function displayOrders() {
         const row = document.createElement('tr');
 
         const date = new Date(order.order_date).toLocaleDateString();
+        const paymentMethod = getPaymentMethod(order);
 
         if (currentView === 'owner') {
 
@@ -497,6 +747,7 @@ function displayOrders() {
                 <td></td>
                 <td></td>
                 <td>₹${Number(order.total).toFixed(2)}</td>
+                <td></td>
                 <td>
                     <select class="status-select">
                         ${options}
@@ -511,6 +762,7 @@ function displayOrders() {
             row.children[1].textContent = order.customer_name || '';
             row.children[2].textContent = order.customer_email || '';
             row.children[3].textContent = date;
+            row.children[5].textContent = paymentMethod;
 
             const statusSelect = row.querySelector('.status-select');
 
@@ -531,11 +783,32 @@ function displayOrders() {
                 <td></td>
                 <td>₹${Number(order.total).toFixed(2)}</td>
                 <td></td>
+                <td></td>
+                <td></td>
             `;
 
             row.children[1].textContent = order.business_name || '';
             row.children[2].textContent = date;
-            row.children[4].textContent = order.status || '';
+            row.children[4].textContent = paymentMethod;
+            row.children[5].textContent = order.status || '';
+
+            if (order.status === 'Pending') {
+
+                const cancelButton = document.createElement('button');
+
+                cancelButton.textContent = 'Cancel Order';
+                cancelButton.className = 'cancel-btn';
+
+                cancelButton.addEventListener('click', function() {
+                    cancelOrder(order.order_id, cancelButton);
+                });
+
+                row.children[6].appendChild(cancelButton);
+
+            }
+            else {
+                row.children[6].textContent = '—';
+            }
 
         }
 
@@ -544,6 +817,55 @@ function displayOrders() {
     });
 
 }
+
+/* CANCEL CUSTOMER ORDER */
+
+async function cancelOrder(orderId, button) {
+
+    const confirmed = confirm(
+        'Are you sure you want to cancel Order #' + orderId + '?'
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    const message = document.getElementById('message');
+
+    button.disabled = true;
+    button.textContent = 'Cancelling...';
+
+    try {
+
+        const response = await fetch('/api/orders/customer/cancel/' + orderId, {
+            method: 'PUT'
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.textContent = data.message || 'Unable to cancel this order.';
+            button.disabled = false;
+            button.textContent = 'Cancel Order';
+            return;
+        }
+
+        message.textContent = 'Order #' + orderId + ' cancelled successfully!';
+
+        await loadOrders();
+
+    }
+    catch (error) {
+
+        message.textContent = 'Unable to connect to the server.';
+        button.disabled = false;
+        button.textContent = 'Cancel Order';
+
+    }
+
+}
+
+/* UPDATE SUMMARY */
 
 function updateSummary() {
 
@@ -570,6 +892,8 @@ function updateSummary() {
         '₹' + total.toFixed(2);
 
 }
+
+/* UPDATE ORDER STATUS */
 
 async function updateStatus(orderId, status) {
 
@@ -605,17 +929,29 @@ async function updateStatus(orderId, status) {
 
 }
 
+/* VIEW ORDER DETAILS */
+
 async function viewOrderDetails(orderId) {
 
     try {
 
         const response = await fetch('/api/orders/' + orderId);
-        const items = await response.json();
+        const data = await response.json();
 
         if (!response.ok) {
-            alert(items.message || 'Unable to load order details.');
+            alert(data.message || 'Unable to load order details.');
             return;
         }
+
+        const items = Array.isArray(data) ? data : (data.items || []);
+
+        const order = orders.find(function(item) {
+            return Number(item.order_id) === Number(orderId);
+        });
+
+        const paymentMethod = !Array.isArray(data) && data.payment_method
+            ? data.payment_method
+            : (order ? getPaymentMethod(order) : 'Not Recorded');
 
         if (items.length === 0) {
             alert('No items found for this order.');
@@ -623,6 +959,7 @@ async function viewOrderDetails(orderId) {
         }
 
         let details = 'Order Details\n\n';
+        details += 'Payment Method: ' + paymentMethod + '\n\n';
 
         items.forEach(function(item) {
 
@@ -644,6 +981,8 @@ async function viewOrderDetails(orderId) {
     }
 
 }
+
+/* INITIALIZE PAGE */
 
 async function initializePage() {
 
