@@ -92,9 +92,19 @@ router.post('/', checkLogin, checkCustomer, async (req, res) => {
             ]
         );
 
+        // Get business-specific enquiry number
+        const [numberResult] = await db.promise().query(
+            `SELECT COUNT(*) AS enquiry_number
+            FROM enquiries
+            WHERE business_id = ?
+            AND enquiry_id <= ?`,
+            [business_id, result.insertId]
+        );
+
         res.status(201).json({
             message: "Enquiry sent successfully",
-            enquiry_id: result.insertId
+            enquiry_id: result.insertId,
+            enquiry_number: numberResult[0].enquiry_number
         });
 
     }
@@ -118,6 +128,12 @@ router.get('/my-enquiries', checkLogin, checkCustomer, async (req, res) => {
         const [enquiries] = await db.promise().query(
             `SELECT
                 e.enquiry_id,
+                (
+                    SELECT COUNT(*)
+                    FROM enquiries earlier
+                    WHERE earlier.business_id = e.business_id
+                    AND earlier.enquiry_id <= e.enquiry_id
+                ) AS enquiry_number,
                 e.message,
                 e.reply,
                 e.date,
@@ -164,6 +180,12 @@ router.get('/business-enquiries', checkLogin, checkBusinessOwner, async (req, re
         const [enquiries] = await db.promise().query(
             `SELECT
                 e.enquiry_id,
+                (
+                    SELECT COUNT(*)
+                    FROM enquiries earlier
+                    WHERE earlier.business_id = e.business_id
+                    AND earlier.enquiry_id <= e.enquiry_id
+                ) AS enquiry_number,
                 e.message,
                 e.reply,
                 e.date,

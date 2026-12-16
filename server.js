@@ -1,9 +1,11 @@
-
 require('dotenv').config();
 
+const path = require('path');
 const express = require('express');
 const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
 const db = require('./config/db');
+const { ensureTables } = require('./db/schema');
 
 const authRoutes = require('./routes/auth');
 const businessRoutes = require('./routes/business');
@@ -16,17 +18,54 @@ const adminRoutes = require('./routes/admin');
 
 const app = express();
 
+const isServerless = process.env.VERCEL === '1';
+const isProduction = process.env.NODE_ENV === 'production' || isServerless;
+const isSecureCookie = isProduction;
+
+const configuredSessionSecret = process.env.SESSION_SECRET
+    ? process.env.SESSION_SECRET.trim()
+    : '';
+
+if (
+    isProduction &&
+    (!configuredSessionSecret ||
+        configuredSessionSecret.length < 32 ||
+        configuredSessionSecret === 'growsphere-development-secret')
+) {
+    throw new Error(
+        'SESSION_SECRET environment variable must be set to a strong secret (at least 32 characters) in production.'
+    );
+}
+
+const sessionSecret =
+    configuredSessionSecret || 'growsphere-development-secret';
+
+app.set('trust proxy', 1);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+const sessionStore = new MySQLStore(
+    {
+        clearExpired: !isServerless,
+        checkExpirationInterval: 15 * 60 * 1000,
+        expiration: 24 * 60 * 60 * 1000,
+        createDatabaseTable: false,
+        endConnectionOnClose: false
+    },
+    db
+);
+
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'growsphere-development-secret',
+    secret: sessionSecret,
+    store: sessionStore,
     resave: false,
     saveUninitialized: false,
+    proxy: isSecureCookie,
     cookie: {
         maxAge: 24 * 60 * 60 * 1000,
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: isSecureCookie,
         sameSite: 'lax'
     }
 }));
@@ -40,83 +79,10 @@ app.use('/api/enquiries', enquiryRoutes);
 app.use('/api/resources', resourceRoutes);
 app.use('/api/admin', adminRoutes);
 
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public')));
 
 async function createTables() {
-    const queries = [
-        `CREATE TABLE IF NOT EXISTS users (
-            user_id INT AUTO_INCREMENT PRIMARY KEY,
-            name VARCHAR(100) NOT NULL,
-            email VARCHAR(100) UNIQUE NOT NULL,
-            password_hash VARCHAR(255) NOT NULL,
-            role VARCHAR(20) NOT NULL
-        )`,
-
-        `CREATE TABLE IF NOT EXISTS businesses (
-            business_id INT AUTO_INCREMENT PRIMARY KEY,
-            owner_id INT NOT NULL,
-            business_name VARCHAR(150) NOT NULL,
-            description TEXT,
-            contact_details VARCHAR(100),
-            FOREIGN KEY (owner_id) REFERENCES users(user_id)
-        )`,
-
-        `CREATE TABLE IF NOT EXISTS products (
-            product_id INT AUTO_INCREMENT PRIMARY KEY,
-            business_id INT NOT NULL,
-            name VARCHAR(150) NOT NULL,
-            description TEXT,
-            price DECIMAL(10,2) NOT NULL,
-            availability VARCHAR(30),
-            FOREIGN KEY (business_id) REFERENCES businesses(business_id)
-        )`,
-
-        `CREATE TABLE IF NOT EXISTS orders (
-            order_id INT AUTO_INCREMENT PRIMARY KEY,
-            customer_id INT NOT NULL,
-            business_id INT NOT NULL,
-            order_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            status VARCHAR(30) DEFAULT 'Pending',
-            total DECIMAL(10,2) NOT NULL,
-            FOREIGN KEY (customer_id) REFERENCES users(user_id),
-            FOREIGN KEY (business_id) REFERENCES businesses(business_id)
-        )`,
-
-        `CREATE TABLE IF NOT EXISTS order_items (
-            order_item_id INT AUTO_INCREMENT PRIMARY KEY,
-            order_id INT NOT NULL,
-            product_id INT NOT NULL,
-            quantity INT NOT NULL,
-            unit_price DECIMAL(10,2) NOT NULL,
-            FOREIGN KEY (order_id) REFERENCES orders(order_id),
-            FOREIGN KEY (product_id) REFERENCES products(product_id)
-        )`,
-
-        `CREATE TABLE IF NOT EXISTS enquiries (
-            enquiry_id INT AUTO_INCREMENT PRIMARY KEY,
-            customer_id INT NOT NULL,
-            business_id INT NOT NULL,
-            message TEXT NOT NULL,
-            date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            status VARCHAR(30) DEFAULT 'Pending',
-            reply TEXT NULL,
-            FOREIGN KEY (customer_id) REFERENCES users(user_id),
-            FOREIGN KEY (business_id) REFERENCES businesses(business_id)
-        )`,
-
-        `CREATE TABLE IF NOT EXISTS learning_resources (
-            resource_id INT AUTO_INCREMENT PRIMARY KEY,
-            title VARCHAR(150) NOT NULL,
-            description TEXT,
-            category VARCHAR(100),
-            resource_link VARCHAR(255)
-        )`
-    ];
-
-    for (const query of queries) {
-        await db.promise().query(query);
-    }
-
+    await ensureTables(db);
     console.log("All GrowSphere tables created successfully");
 }
 
@@ -134,4 +100,8 @@ async function startServer() {
     }
 }
 
-startServer();
+if (require.main === module) {
+    startServer();
+}
+
+module.exports = app;

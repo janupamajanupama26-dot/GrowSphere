@@ -82,13 +82,14 @@ router.post('/customer/place', checkCustomer, async function(req, res) {
     }
 
     const productIds = Array.from(quantities.keys());
-    const connection = db.promise();
+    const pool = db.promise();
+    let connection;
     let transactionStarted = false;
 
     try {
         const placeholders = productIds.map(() => '?').join(',');
 
-        const [products] = await connection.query(
+        const [products] = await pool.query(
             `SELECT product_id, business_id, price, availability
              FROM products
              WHERE product_id IN (${placeholders})`,
@@ -124,6 +125,7 @@ router.post('/customer/place', checkCustomer, async function(req, res) {
                 quantities.get(Number(product.product_id));
         });
 
+        connection = await pool.getConnection();
         await connection.beginTransaction();
         transactionStarted = true;
 
@@ -158,15 +160,27 @@ router.post('/customer/place', checkCustomer, async function(req, res) {
         await connection.commit();
         transactionStarted = false;
 
+        // Get business-specific display order number
+        const [numberRows] = await pool.query(
+            `SELECT COUNT(*) AS order_number
+             FROM orders
+             WHERE business_id = ?
+               AND order_id <= ?`,
+            [businessId, orderId]
+        );
+
+        const orderNumber = Number(numberRows[0].order_number);
+
         return res.status(201).json({
             message: 'Order placed successfully',
             order_id: orderId,
+            order_number: orderNumber,
             total: total,
             payment_method: payment_method
         });
 
     } catch (err) {
-        if (transactionStarted) {
+        if (transactionStarted && connection) {
             try {
                 await connection.rollback();
             } catch (rollbackError) {
@@ -181,6 +195,10 @@ router.post('/customer/place', checkCustomer, async function(req, res) {
             error: err.message,
             code: err.code
         });
+    } finally {
+        if (connection) {
+            connection.release();
+        }
     }
 });
 
@@ -190,6 +208,12 @@ router.get('/customer/my-orders', checkCustomer, async function(req, res) {
         const [orders] = await db.promise().query(
             `SELECT
                 o.order_id,
+                (
+                    SELECT COUNT(*)
+                    FROM orders earlier
+                    WHERE earlier.business_id = o.business_id
+                      AND earlier.order_id <= o.order_id
+                ) AS order_number,
                 o.order_date,
                 o.status,
                 o.total,
@@ -281,6 +305,12 @@ router.get('/', checkBusinessOwner, async function(req, res) {
         const [orders] = await db.promise().query(
             `SELECT
                 o.order_id,
+                (
+                    SELECT COUNT(*)
+                    FROM orders earlier
+                    WHERE earlier.business_id = o.business_id
+                      AND earlier.order_id <= o.order_id
+                ) AS order_number,
                 o.order_date,
                 o.status,
                 o.total,

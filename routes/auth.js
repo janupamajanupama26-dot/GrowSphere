@@ -74,13 +74,14 @@ router.post('/register', async function(req, res) {
         });
     }
 
-    const connection = db.promise();
+    let connection;
     let transactionStarted = false;
 
     try {
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
+        connection = await db.promise().getConnection();
         await connection.beginTransaction();
         transactionStarted = true;
 
@@ -131,7 +132,7 @@ router.post('/register', async function(req, res) {
     }
     catch (err) {
 
-        if (transactionStarted) {
+        if (transactionStarted && connection) {
             try {
                 await connection.rollback();
             }
@@ -152,6 +153,11 @@ router.post('/register', async function(req, res) {
             message: "Registration failed"
         });
 
+    }
+    finally {
+        if (connection) {
+            connection.release();
+        }
     }
 
 });
@@ -265,7 +271,14 @@ router.post('/logout', function(req, res) {
             });
         }
 
-        res.clearCookie('connect.sid');
+        const isSecureCookie = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+
+        res.clearCookie('connect.sid', {
+            httpOnly: true,
+            secure: isSecureCookie,
+            sameSite: 'lax',
+            path: '/'
+        });
 
         res.json({
             message: "Logged out successfully",

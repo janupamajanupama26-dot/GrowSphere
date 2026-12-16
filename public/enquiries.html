@@ -444,7 +444,11 @@ document.getElementById('enquiryForm').addEventListener('submit', async function
             return;
         }
 
-        showMessage('Your enquiry has been sent successfully!');
+        showMessage(
+            'Your enquiry has been sent successfully! Enquiry Number: #' +
+            data.enquiry_number
+        );
+
         document.getElementById('enquiryMessage').value = '';
 
         loadMyEnquiries();
@@ -480,7 +484,8 @@ async function loadMyEnquiries() {
             card.className = 'enquiry-card';
 
             const heading = document.createElement('h3');
-            heading.textContent = enquiry.business_name;
+            heading.textContent =
+                enquiry.business_name + ' — Enquiry #' + enquiry.enquiry_number;
 
             const message = document.createElement('p');
             message.textContent = 'Your message: ' + enquiry.message;
@@ -547,15 +552,14 @@ async function loadBusinessEnquiries() {
             return;
         }
 
-        // Assign display numbers separately for this business.
+        // Display the business-specific enquiry number.
         // The real enquiry_id remains unchanged for database operations.
-        enquiries.forEach(function(enquiry, index) {
+        enquiries.forEach(function(enquiry) {
             const card = document.createElement('div');
             card.className = 'enquiry-card';
 
             const heading = document.createElement('h3');
-            const displayNumber = enquiries.length - index;
-            heading.textContent = 'Enquiry #' + displayNumber;
+            heading.textContent = 'Enquiry #' + enquiry.enquiry_number;
 
             const customer = document.createElement('p');
             customer.textContent = 'Customer: ' + enquiry.customer_name;

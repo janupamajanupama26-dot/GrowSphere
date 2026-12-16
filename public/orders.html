@@ -723,6 +723,8 @@ function displayOrders() {
         const date = new Date(order.order_date).toLocaleDateString();
         const paymentMethod = getPaymentMethod(order);
 
+        const displayOrderNumber = Number(order.order_number);
+
         if (currentView === 'owner') {
 
             const statuses = [
@@ -742,7 +744,7 @@ function displayOrders() {
             }).join('');
 
             row.innerHTML = `
-                <td>#${Number(order.order_id)}</td>
+                <td>#${displayOrderNumber}</td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -778,7 +780,7 @@ function displayOrders() {
         else {
 
             row.innerHTML = `
-                <td>#${Number(order.order_id)}</td>
+                <td>#${displayOrderNumber}</td>
                 <td></td>
                 <td></td>
                 <td>₹${Number(order.total).toFixed(2)}</td>
@@ -822,8 +824,16 @@ function displayOrders() {
 
 async function cancelOrder(orderId, button) {
 
+    const order = orders.find(function(item) {
+        return Number(item.order_id) === Number(orderId);
+    });
+
+    const displayNumber = order
+        ? Number(order.order_number)
+        : orderId;
+
     const confirmed = confirm(
-        'Are you sure you want to cancel Order #' + orderId + '?'
+        'Are you sure you want to cancel Order #' + displayNumber + '?'
     );
 
     if (!confirmed) {
@@ -850,7 +860,8 @@ async function cancelOrder(orderId, button) {
             return;
         }
 
-        message.textContent = 'Order #' + orderId + ' cancelled successfully!';
+        message.textContent =
+            'Order #' + displayNumber + ' cancelled successfully!';
 
         await loadOrders();
 
@@ -959,6 +970,11 @@ async function viewOrderDetails(orderId) {
         }
 
         let details = 'Order Details\n\n';
+
+        if (order) {
+            details += 'Order Number: #' + order.order_number + '\n';
+        }
+
         details += 'Payment Method: ' + paymentMethod + '\n\n';
 
         items.forEach(function(item) {
