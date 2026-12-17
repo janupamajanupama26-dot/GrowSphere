@@ -3,6 +3,7 @@ require('dotenv').config();
 
 const mysql = require('mysql2');
 
+// Railway database connection configuration
 const poolConfig = {
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT) || 3306,
@@ -18,10 +19,21 @@ const poolConfig = {
     keepAliveInitialDelay: 0,
     connectTimeout: 20000,
 
-    // Allow MySQL 8+ authentication over Railway's private network
     allowPublicKeyRetrieval: true
 };
 
+// Temporary Railway diagnostics
+console.log(
+    'MYSQL2 VERSION:',
+    require('mysql2/package.json').version
+);
+
+console.log(
+    'PUBLIC KEY RETRIEVAL:',
+    poolConfig.allowPublicKeyRetrieval
+);
+
+// Create MySQL connection pool
 const db = mysql.createPool(poolConfig);
 
 module.exports = db;
