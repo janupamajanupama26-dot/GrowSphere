@@ -68,6 +68,122 @@ router.get('/users', checkAdmin, async function(req, res) {
     }
 });
 
+// Delete an eligible user
+router.delete('/users/:id', checkAdmin, async function(req, res) {
+    const userId = Number(req.params.id);
+    const adminId = Number(req.session.user.user_id);
+
+    if (!Number.isInteger(userId) || userId <= 0) {
+        return res.status(400).json({
+            message: 'Invalid user ID'
+        });
+    }
+
+    if (userId === adminId) {
+        return res.status(403).json({
+            message: 'You cannot delete your own Admin account'
+        });
+    }
+
+    let connection;
+
+    try {
+        connection = await db.promise().getConnection();
+        await connection.beginTransaction();
+
+        const [users] = await connection.query(
+            `SELECT user_id, role
+             FROM users
+             WHERE user_id = ?
+             FOR UPDATE`,
+            [userId]
+        );
+
+        if (users.length === 0) {
+            await connection.rollback();
+
+            return res.status(404).json({
+                message: 'User not found'
+            });
+        }
+
+        if (users[0].role === 'admin') {
+            await connection.rollback();
+
+            return res.status(403).json({
+                message: 'Admin accounts cannot be deleted here'
+            });
+        }
+
+        const [businesses] = await connection.query(
+            'SELECT business_id FROM businesses WHERE owner_id = ?',
+            [userId]
+        );
+
+        if (businesses.length > 0) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                message: 'This user owns a registered business. The business must be transferred or handled before deleting this user.'
+            });
+        }
+
+        const [orders] = await connection.query(
+            'SELECT order_id FROM orders WHERE customer_id = ? LIMIT 1',
+            [userId]
+        );
+
+        if (orders.length > 0) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                message: 'This user has existing orders and cannot be deleted.'
+            });
+        }
+
+        const [enquiries] = await connection.query(
+            'SELECT enquiry_id FROM enquiries WHERE customer_id = ? LIMIT 1',
+            [userId]
+        );
+
+        if (enquiries.length > 0) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                message: 'This user has existing enquiries and cannot be deleted.'
+            });
+        }
+
+        await connection.query(
+            'DELETE FROM users WHERE user_id = ?',
+            [userId]
+        );
+
+        await connection.commit();
+
+        res.json({
+            message: 'User deleted successfully',
+            user_id: userId
+        });
+
+    } catch (err) {
+        if (connection) {
+            await connection.rollback();
+        }
+
+        console.log('Admin delete user error:', err);
+
+        res.status(500).json({
+            message: 'Failed to delete user'
+        });
+
+    } finally {
+        if (connection) {
+            connection.release();
+        }
+    }
+});
+
 // View all businesses
 router.get('/businesses', checkAdmin, async function(req, res) {
     try {
